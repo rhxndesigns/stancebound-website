@@ -2124,7 +2124,7 @@ Log In
           <button type="button" id="openAvailabilityDay">MAKE DAY AVAILABLE</button>
           <button type="button" class="secondary" id="closeAvailabilityDay">CLOSE DAY</button>
         </div>
-        <div id="availabilityStatus" class="status"></div>
+        <button type="button" id="weekendAvailability" class="secondary" style="width:100%;margin-top:8px">SET THIS MONTH TO WEEKENDS ONLY</button><div id="availabilityStatus" class="status"></div>
       </div>
       <div id="selectedDayJobs" class="day-jobs"></div>
       <div class="admin-kicker schedule-kicker">Upcoming</div>
@@ -4856,6 +4856,35 @@ document.querySelector('#calendarNext')?.addEventListener('click',async()=>{
   selectedAvailabilityDates.clear();
   selectedScheduleDate=null;
   await refreshScheduleCalendar();
+});
+document.querySelector('#weekendAvailability')?.addEventListener('click',async()=>{
+  const button=document.querySelector('#weekendAvailability');
+  const status=document.querySelector('#availabilityStatus');
+  const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth();
+  const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const today=key(new Date());
+  const start=document.querySelector('#availabilityStart').value||'09:00';
+  const end=document.querySelector('#availabilityEnd').value||'18:00';
+  if(start>=end){status.textContent='End time must be after start time.';return;}
+  const rows=[];
+  for(let d=new Date(y,m,1,12);d.getMonth()===m;d.setDate(d.getDate()+1)){
+    if(key(d)<today)continue;
+    rows.push({availability_date:key(d),is_available:d.getDay()===0||d.getDay()===6,start_time:start,end_time:end,updated_at:new Date().toISOString()});
+  }
+  if(!rows.length){status.textContent='No future dates in this month.';return;}
+  if(!confirm('Open Saturdays and Sundays and close Monday to Friday for remaining dates in this month? Existing bookings will not be changed.'))return;
+  button.disabled=true;
+  try{
+    const {error}=await supabase.from('booking_availability').upsert(rows,{onConflict:'availability_date'});
+    if(error)throw error;
+    const {data,error:verifyError}=await supabase.from('booking_availability').select('availability_date,is_available,start_time,end_time').in('availability_date',rows.map(r=>r.availability_date));
+    if(verifyError)throw verifyError;
+    const verified=new Map((data||[]).map(r=>[r.availability_date,r]));
+    if(rows.some(r=>{const v=verified.get(r.availability_date);return !v||v.is_available!==r.is_available||v.start_time?.slice(0,5)!==start||v.end_time?.slice(0,5)!==end;}))throw new Error('Database verification failed. Refresh and check availability.');
+    selectedAvailabilityDates.clear();selectedScheduleDate=null;
+    await refreshScheduleCalendar();
+    status.textContent='Weekend availability saved and verified.';
+  }catch(e){status.textContent=e.message||'Unable to save availability.';}finally{button.disabled=false;}
 });
 document.querySelector('#openAvailabilityDay')?.addEventListener('click',()=>setDayAvailability(true));
 document.querySelector('#closeAvailabilityDay')?.addEventListener('click',()=>setDayAvailability(false));
