@@ -5562,7 +5562,7 @@ footer .sb-product-brands-note{margin-top:4px!important}
 <span class="calendar-selection-label">YOUR PREFERRED DATE</span>
 <strong id="calendarSelectionText">Tap an available date above</strong>
 </div>
-<div aria-label="Calendar colour key" class="calendar-key"><span><i class="key-dot sb-key-available"></i> Available</span><span><i class="key-dot sb-key-booked"></i> Booked</span><span><i class="key-dot sb-key-pending"></i> Pending confirmation</span><span><i class="key-dot sb-key-unavailable"></i> Past / unavailable</span></div>
+<div aria-label="Calendar colour key" class="calendar-key"><span><i class="key-dot sb-key-available"></i> Available</span><span><i class="key-dot sb-key-unavailable"></i> Unavailable / booked</span><span><i class="key-dot sb-key-past"></i> Past dates</span></div>
 <p class="calendar-note">Available dates can be requested unless already booked. Dates are subject to final confirmation.</p>
 </div>
 <form id="enquiryForm" novalidate="">
@@ -9596,6 +9596,15 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  update();
 })();
 </script>
+<style id="sb-public-calendar-colours-final">
+#booking .calendar-day.sb-calendar-available{border:2px solid #28b66a!important;background:#153b28!important;color:#b9f8d3!important;opacity:1!important}
+#booking .calendar-day.sb-calendar-available.selected{background:#d9ffe9!important;color:#082b18!important;border-color:#28b66a!important;box-shadow:0 0 0 2px #28b66a66!important}
+#booking .calendar-day.sb-calendar-unavailable,#booking .calendar-day.sb-public-booked,#booking .calendar-day.sb-calendar-pending{border:2px solid #ef4444!important;background:#401c22!important;color:#ffb1b1!important;opacity:1!important;cursor:not-allowed!important}
+#booking .calendar-day.sb-calendar-past{border:1px solid #303030!important;background:#0b0b0b!important;color:#666!important;opacity:1!important}
+#booking .key-dot.sb-key-available{border-color:#28b66a!important;background:#153b28!important}
+#booking .key-dot.sb-key-unavailable{border-color:#ef4444!important;background:#401c22!important}
+#booking .key-dot.sb-key-past{border-color:#555!important;background:#0b0b0b!important}
+</style>
 </body>
 </html>
 
