@@ -49,6 +49,23 @@ footer{text-align:center;color:#555;font-size:8px;font-weight:800;letter-spacing
 
 @media(max-width:420px){.shell{width:calc(100% - 24px)}.card{padding:24px 18px}.pin{gap:6px}.pin input{height:64px}}
 </style>
+
+<style id="sb-touch-motion">
+@keyframes sbPayIn{from{opacity:.42;translate:0 10px}}
+@keyframes sbPayTotal{from{opacity:.5;scale:.97}}
+@media(prefers-reduced-motion:no-preference){
+ .shell .top,.shell .card{animation:sbPayIn .3s ease-out backwards}
+ .shell .card{animation-delay:.05s}
+ #pinView .pin input,#verifyBtn,#payBtn{transition:box-shadow .2s,scale .19s,border-color .2s,background-color .2s}
+ #pinView .pin input:focus{box-shadow:0 0 0 4px #e636452d;scale:1.04}
+ #verifyBtn:enabled:active,#payBtn:enabled:active{scale:.98}
+ #detailsView.details.show .row{animation:sbPayIn .26s ease-out backwards}
+ #detailsView.details.show .row:nth-child(2){animation-delay:.04s}
+ #detailsView.details.show .total,#successView.success.show .success-amount{animation:sbPayTotal .32s .1s ease-out backwards}
+}
+@media(prefers-reduced-motion:reduce){.shell *{animation:none!important;transition:none!important}}
+
+</style>
 </head>
 <body>
 <div class="shell">
