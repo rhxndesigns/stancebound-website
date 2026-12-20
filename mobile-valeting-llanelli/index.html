@@ -4608,50 +4608,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;ba
 #home .hero-socials a:focus-visible{outline:2px solid #f05257;outline-offset:4px}
 @media(max-width:600px){.radial-nav{bottom:29px!important}.radial-toggle{width:66px!important;height:66px!important}#home .hero-content{width:100%}}
 </style>
-<style id="stancebound-menu-cinematic-glass-v1">
-/* Dark transparent cinematic layer: page remains recognizable under the menu. */
-.radial-backdrop{background:rgba(0,0,0,.70)!important;-webkit-backdrop-filter:blur(13px) saturate(.72)!important;backdrop-filter:blur(13px) saturate(.72)!important;transition:opacity .38s ease,backdrop-filter .38s ease!important}
-.radial-backdrop.show{opacity:1!important}
-.radial-nav{z-index:10010!important}
-.radial-nav .radial-items{isolation:isolate}
-.radial-nav.open .radial-item{border:1px solid rgba(255,255,255,.14)!important;border-radius:9px!important;background:linear-gradient(125deg,rgba(24,24,27,.9),rgba(5,5,6,.72))!important;box-shadow:0 8px 25px rgba(0,0,0,.45),inset 0 1px rgba(255,255,255,.08)!important;padding:12px 15px!important;color:#ededed!important;letter-spacing:.14em!important;font-weight:750!important;min-width:85px;text-align:center;transition:transform .36s cubic-bezier(.2,.9,.2,1),background .25s,border-color .25s,box-shadow .25s,color .25s!important}
-.radial-nav.open .radial-item:hover,.radial-nav.open .radial-item:focus-visible{background:linear-gradient(125deg,rgba(70,70,76,.96),rgba(20,20,24,.96))!important;border-color:rgba(255,255,255,.75)!important;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 0 24px rgba(255,255,255,.19),0 12px 35px #000!important;color:white!important;outline:none!important}
-.radial-nav.open .radial-item:active{filter:brightness(1.5)}
-.radial-nav .radial-toggle{transition:transform .38s ease,box-shadow .3s ease!important}
-.radial-nav .radial-toggle:hover,.radial-nav .radial-toggle:focus-visible{box-shadow:0 0 0 2px rgba(255,255,255,.5),0 0 35px rgba(255,255,255,.24)!important}
-/* Pointer-reactive ambient spotlight, subtle and never blocking clicks. */
-.radial-backdrop.show:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(300px circle at var(--sb-menu-x,50%) var(--sb-menu-y,75%),rgba(255,255,255,.075),transparent 80%)}
-@media(max-width:700px){.radial-nav.open .radial-item{padding:9px 11px!important;min-width:70px;font-size:10px!important}.radial-backdrop{background:rgba(0,0,0,.76)!important;-webkit-backdrop-filter:blur(9px)!important;backdrop-filter:blur(9px)!important}}
-@media(prefers-reduced-motion:reduce){.radial-nav.open .radial-item{transition:none!important}}
-</style>
-<style id="sb-menu-red-scrolllock-v2">
-html.sb-menu-scroll-locked{overflow:hidden!important;overscroll-behavior:none!important}
-body.sb-menu-scroll-locked{position:fixed!important;overflow:hidden!important;width:100%!important;left:0!important;right:0!important;touch-action:none!important}
-.radial-backdrop.show{overscroll-behavior:none;touch-action:none}
-.radial-backdrop.show::after{background:radial-gradient(330px circle at var(--sb-menu-x,50%) var(--sb-menu-y,65%),rgba(168,21,39,.22),rgba(115,12,23,.07) 46%,transparent 78%)!important}
-.radial-nav.open .radial-item{border-color:rgba(173,45,55,.35)!important;box-shadow:0 8px 26px #0009,inset 2px 0 rgba(164,24,39,.45)!important}
-.radial-nav.open .radial-item:hover,.radial-nav.open .radial-item:focus-visible{border-color:rgba(255,73,86,.82)!important;background:linear-gradient(125deg,rgba(89,18,28,.97),rgba(17,8,12,.95))!important;box-shadow:0 0 24px rgba(209,26,47,.27),0 12px 35px #000!important;transform:translate(-50%,-50%) rotate(var(--a)) translateY(-142px) rotate(calc(-1 * var(--a))) scale(1.055)!important}
-.radial-nav.open .radial-toggle{box-shadow:0 0 0 1px rgba(220,40,55,.4),0 0 30px rgba(160,12,32,.23)!important}
-@media(hover:none){.radial-nav.open .radial-item:active{background:rgba(126,20,36,.85)!important}}
-@media(prefers-reduced-motion:reduce){.radial-nav.open .radial-item:hover{transform:translate(-50%,-50%) rotate(var(--a)) translateY(-142px) rotate(calc(-1 * var(--a)))!important}}
-</style>
-<style id="sb-service-original-menu-alignment">
-/* Exact home dock footprint, using the original button and menu selectors. */
-.radial-nav{left:50%!important;bottom:20px!important;z-index:10010!important;width:0!important;height:0!important}
-.radial-toggle{width:62px!important;height:62px!important;border-radius:50%!important;left:0!important;top:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;transform:translate(-50%,-50%)!important;transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .3s!important}
-.radial-toggle img{width:34px!important;height:34px!important;object-fit:contain!important;display:block!important;transform:translate3d(var(--sb-tilt-x,0px),var(--sb-tilt-y,0px),0) rotate(0deg)!important;transition:transform .45s cubic-bezier(.2,.8,.2,1)!important}
-.radial-nav.open .radial-toggle{transform:translate(-50%,-50%) rotate(225deg)!important}
-.radial-nav.open .radial-toggle img{transform:rotate(-225deg)!important}
-.radial-items{position:absolute!important;left:0!important;top:0!important;width:0!important;height:0!important;pointer-events:none!important}
-.radial-nav:not(.open) .radial-item{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
-.radial-nav.open .radial-items{pointer-events:auto!important}
-.radial-nav.open .radial-item{visibility:visible!important;pointer-events:auto!important}
-.radial-backdrop{position:fixed!important;inset:0!important;z-index:10000!important;background:rgba(0,0,0,.86)!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:opacity .3s,visibility .3s!important}
-.radial-backdrop.show{opacity:1!important;visibility:visible!important;pointer-events:auto!important}
-html,body{max-width:100%;overflow-x:clip}
-@media(max-width:700px){.radial-nav{bottom:20px!important}}
-@media(prefers-reduced-motion:reduce){.radial-toggle,.radial-toggle img{transition:none!important}}
-</style>
+
+
+
 <style id="sb-service-visual-repair-final-20261029">
 /* Exactly the root textured background, never a car photo. */
 html,body{background-color:#050505!important;overflow-x:clip!important}
@@ -4665,23 +4624,6 @@ body>header{display:none!important}
 .radial-nav:not(.open) .radial-item{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 .radial-nav.open .radial-item{visibility:visible!important}
 @media(max-width:700px){.sb-service-shell{padding-top:20px!important}}
-</style><style id="sb-shared-menu-visual-final-20261029">
-/* Shared across root and all service pages. Preserves the original radial DOM and interactions. */
-.radial-nav .radial-toggle{width:66px!important;height:66px!important;display:grid!important;place-items:center!important;left:0!important;top:0!important;padding:0!important;border:2px solid #e3313d!important;border-radius:50%!important;background:radial-gradient(circle at 50% 42%,#4b2429 0%,#221115 38%,#09090b 77%)!important;box-shadow:inset 0 0 24px rgba(215,45,62,.22),0 0 0 5px rgba(0,0,0,.5),0 0 18px rgba(214,32,51,.3)!important;transform:translate(-50%,-50%)!important;transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .35s!important;animation:sb-shared-menu-float 3.5s ease-in-out infinite!important;overflow:visible!important;isolation:isolate!important}
-.radial-nav .radial-toggle img{display:block!important;position:relative!important;inset:auto!important;width:42px!important;height:42px!important;max-width:none!important;max-height:none!important;object-fit:contain!important;margin:0!important;transform:none!important;transition:transform .65s ease!important;filter:drop-shadow(0 2px 4px #000)!important}
-.radial-nav .radial-toggle:before{content:""!important;position:absolute!important;inset:-8px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:50%!important;opacity:1!important;pointer-events:none!important;animation:none!important}
-.radial-nav .radial-toggle:after{content:none!important;display:none!important}
-.radial-nav.open .radial-toggle{transform:translate(-50%,-50%) rotate(225deg)!important;background:radial-gradient(circle,#4b2429,#10080a 80%)!important}
-.radial-nav.open .radial-toggle img{transform:rotate(-225deg) scale(.94)!important}
-@keyframes sb-shared-menu-float{0%,100%{box-shadow:inset 0 0 22px rgba(215,45,62,.19),0 0 0 5px rgba(0,0,0,.5),0 0 16px rgba(214,32,51,.27)}50%{box-shadow:inset 0 0 28px rgba(215,45,62,.28),0 0 0 5px rgba(0,0,0,.5),0 0 23px rgba(214,32,51,.4)}}
-@media(prefers-reduced-motion:reduce){.radial-nav .radial-toggle{animation:none!important}}
-</style><style id="sb-service-menu-safe-bottom-20261029">
-/* Match the root floating button clearance above the Android browser bar. */
-.radial-nav{position:fixed!important;left:50%!important;bottom:96px!important;z-index:10010!important}
-.radial-nav .radial-toggle{width:66px!important;height:66px!important;max-width:66px!important;max-height:66px!important}
-@media(min-width:761px){.radial-nav{bottom:80px!important}}
-@media(max-width:760px){.radial-nav{bottom:96px!important}}
-@media(max-width:760px) and (max-height:650px){.radial-nav{bottom:74px!important}}
 </style><style id="sb-service-crossnav-style">
 .sb-service-back{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);left:14px;z-index:100000;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:#fff;background:rgba(10,10,12,.86);border:1px solid rgba(255,255,255,.3);border-radius:50%;font:600 25px/1 Arial,sans-serif;text-decoration:none;box-shadow:0 4px 20px #0009;backdrop-filter:blur(5px)}
 .sb-service-back:focus-visible,.sb-service-next a:focus-visible{outline:2px solid #e33b4b;outline-offset:3px}
@@ -4720,34 +4662,12 @@ body:not(.radial-open) .sb-service-section,body:not(.radial-open) .sb-service-bo
 @media(max-width:600px){.sb-condition-preview{padding:18px 15px;margin:18px 0 25px}}
 </style><script id="sb-service-header-routing">
 window.goRoot=function(page){const allowed=['home','detailing','pricing','photography','about','shop','reviews','booking','contact'];location.href='/#'+(allowed.includes(page)?page:'home')};
-window.toggleMenu=function(){document.getElementById('radialToggle')?.click()};
+window.toggleMenu=function(){document.getElementById('sbHub')?.click()};
 </script><style id="sb-service-mobile-foundation-fixes">
 .sb-service-shell,.sb-service-next-grid,.sb-service-actions{min-width:0;box-sizing:border-box}
 @media(max-width:370px){.sb-service-next .sb-service-next-grid{grid-template-columns:minmax(0,1fr)!important}}
 .sb-service-contact{margin-top:24px;text-align:center}.sb-service-contact a{color:#eee;text-underline-offset:4px;display:inline-flex;align-items:center;min-height:44px;padding:8px 12px}
-</style><meta name="robots" content="index,follow,max-image-preview:large"/><meta property="og:type" content="website"/><meta property="og:site_name" content="STANCEBOUND"/><meta property="og:title" content="Mobile Car Valeting in Llanelli | STANCEBOUND"/><meta property="og:description" content="Mobile car valeting and detailing for everyday drivers, family cars, modified builds and performance vehicles. STANCEBOUND brings careful, considered car care to you."/><meta property="og:url" content="https://www.stancebound.com/mobile-valeting-llanelli/"/><meta property="og:image" content="https://www.stancebound.com/images/stanceboundlogo.png"/><style id="sb-clean-navigation">
-/* Compact SB menu; shared by the homepage and local service pages. */
-#radialNav{bottom:calc(64px + env(safe-area-inset-bottom))!important}
-#radialNav #radialItemsV43{position:absolute!important;left:0!important;top:auto!important;bottom:58px!important;width:min(370px,calc(100vw - 32px))!important;height:auto!important;max-height:calc(100dvh - 155px);overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box;padding:12px 18px!important;border:1px solid #49494e;border-radius:18px!important;background:linear-gradient(145deg,#1b1b1e,#0b0b0d 70%)!important;box-shadow:0 18px 60px #000a!important;display:flex!important;flex-direction:column!important;gap:0!important;transform:translate(-50%,12px)!important;opacity:0!important;visibility:hidden;pointer-events:none!important;transition:opacity .18s ease,transform .18s ease,visibility .18s!important}
-#radialNav.open #radialItemsV43{transform:translate(-50%,0)!important;opacity:1!important;visibility:visible;pointer-events:auto!important}
-#radialNav #radialItemsV43 .radial-item,#radialNav.open #radialItemsV43 .radial-item:hover,#radialNav.open #radialItemsV43 .radial-item:focus-visible{position:relative!important;inset:auto!important;display:flex!important;align-items:center;justify-content:space-between;flex:none;width:100%!important;min-width:0!important;min-height:48px!important;box-sizing:border-box;margin:0!important;padding:12px 9px!important;transform:none!important;border:0!important;border-bottom:1px solid #303034!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-align:left!important;opacity:1!important;pointer-events:auto!important;font:500 16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:normal!important;color:#ddd!important;transition:background .15s,color .15s!important;transition-delay:0s!important}
-#radialNav #radialItemsV43 .radial-item:after{content:'↗';font-size:16px;color:#777;margin-left:14px}
-#radialNav #radialItemsV43 .radial-item[aria-current=page],#radialNav #radialItemsV43 .radial-item.active{color:#fff!important;background:#431b224d!important;box-shadow:inset 2px 0 #c33848!important}
-#radialNav #radialItemsV43 .radial-item:hover,#radialNav #radialItemsV43 .radial-item:focus-visible{background:#29292e!important;color:#fff!important;outline:2px solid #ba3848!important;outline-offset:-2px}
-#radialNav #radialItemsV43 .sb-menu-quote{color:#fff!important;font-weight:700!important}
-#radialNav .sb-menu-caption{padding:8px 9px 10px;color:#929298;font:600 10px/1.5 Arial,sans-serif;letter-spacing:.15em;text-transform:uppercase}
-#radialNav .sb-menu-secondary{display:flex;gap:16px;padding-top:8px}
-#radialNav #radialItemsV43 .sb-menu-secondary .radial-item{width:auto!important;flex:1;font-size:13px!important;min-height:44px!important;border:0!important}
-#radialNav .radial-toggle{animation:none!important}
-#radialNav .sb-menu-label{position:absolute;left:0;top:40px;transform:translateX(-50%);color:#ccc;font:600 10px/1.5 Arial,sans-serif;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}
-.radial-backdrop{background:#0009!important;backdrop-filter:blur(3px)!important;-webkit-backdrop-filter:blur(3px)!important}
-.sb-quick-links{position:fixed;bottom:calc(40px + env(safe-area-inset-bottom));left:16px;right:16px;z-index:10009;display:flex;justify-content:space-between;gap:100px;pointer-events:none}
-.sb-quick-links[hidden]{display:none!important}
-.sb-quick-links button{min-height:44px;padding:10px 16px;border:1px solid #555;border-radius:24px;background:#141416;color:#eee;font:600 13px/1.4 Arial,sans-serif;cursor:pointer;pointer-events:auto}
-.sb-quick-links .sb-quick-quote{background:#a62938;border-color:#c34554;color:white}
-html.sb-boot-lock .sb-quick-links,body.intro-running .sb-quick-links{display:none}
-#sbPublicMain,.sb-service-main{padding-bottom:115px}
-.sb-section-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px;padding:14px 0;border-top:1px solid #333;border-bottom:1px solid #333}
+</style><meta name="robots" content="index,follow,max-image-preview:large"/><meta property="og:type" content="website"/><meta property="og:site_name" content="STANCEBOUND"/><meta property="og:title" content="Mobile Car Valeting in Llanelli | STANCEBOUND"/><meta property="og:description" content="Mobile car valeting and detailing for everyday drivers, family cars, modified builds and performance vehicles. STANCEBOUND brings careful, considered car care to you."/><meta property="og:url" content="https://www.stancebound.com/mobile-valeting-llanelli/"/><meta property="og:image" content="https://www.stancebound.com/images/stanceboundlogo.png"/><style id="sb-clean-navigation">.sb-section-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 28px;padding:14px 0;border-top:1px solid #333;border-bottom:1px solid #333}
 .sb-section-links button,.sb-section-links a{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px;border:1px solid #444;background:#111113;color:#ddd;font:500 13px/1.4 Arial,sans-serif;cursor:pointer;text-decoration:none}
 .sb-section-links [aria-current=page]{border-color:#b33645;color:white}
 .sb-page-next{margin:38px 0 12px;padding:24px;border:1px solid #3c3c40;background:#111113}
@@ -4758,49 +4678,171 @@ html.sb-boot-lock .sb-quick-links,body.intro-running .sb-quick-links{display:non
 @media(max-width:360px){.sb-quick-links{left:10px;right:10px}.sb-quick-links button{padding:10px 12px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){#radialNav #radialItemsV43,#radialNav #radialItemsV43 .radial-item{transition:none!important}.page.sb-page-leaving,.page.sb-page-entering{animation:none!important}}
 </style>
-<style id="sb-bottom-back-and-swipe-style">.sb-quick-links .sb-bottom-left{display:flex;align-items:center;gap:6px;pointer-events:auto}
-.sb-quick-links .sb-bottom-left button{padding:10px 12px}
-.sb-quick-links .sb-site-back{width:44px;padding:0!important;font-size:22px;flex:none}
-.sb-quick-links .sb-site-back:disabled{opacity:.35;cursor:default}
-.sb-quick-links .sb-quick-quote{padding:10px 12px}
-@media(max-width:360px){.sb-quick-links{left:8px;right:8px;gap:84px}.sb-quick-links .sb-bottom-left{gap:4px}.sb-quick-links .sb-bottom-left button:not(.sb-site-back){padding:10px 9px}.sb-quick-links .sb-quick-quote{padding:10px 9px;font-size:11px}}
-@media(prefers-reduced-motion:reduce){.sb-swipe-surface{transition:none!important}}
+
+<style id="sb-crown-navigation">
+/* The standalone service guides use the same shell as the main site. */
+:root{--mark:url("/images/logo(1).png?v=30");--shield:url("/images/stanceboundlogo.png?v=30");--mast:74px;--rail:max(5.6vw,calc((100vw - 1510px)/2))}
+html{scroll-padding-top:calc(var(--mast) + 14px)}
+html body>header#driveHeader{position:sticky!important;inset:0 auto auto;display:flex!important;align-items:center;justify-content:space-between;gap:clamp(24px,3vw,58px);height:var(--mast);width:100%;padding:0 var(--rail)!important;box-sizing:border-box;background:#050505f5;border:0;border-bottom:1px solid #ffffff19;z-index:1000}
+#driveHeader #navigation{display:flex!important;align-items:center;gap:clamp(18px,2.15vw,38px);margin:0 auto;position:static;width:auto;height:100%;background:none;border:none;padding:0}
+#driveHeader #navigation .nav-link,#driveHeader .mast-chat{color:#bcbcbc;display:flex;align-items:center;gap:8px;cursor:pointer;position:relative;width:auto;height:100%;background:none;padding:0;font:600 12px/1.2 Arial,Helvetica,sans-serif;letter-spacing:.02em;text-transform:none;border:none!important;white-space:nowrap}
+#driveHeader #navigation .nav-link:is(:hover,.active),#driveHeader .mast-chat:hover{color:white}
+#driveHeader #navigation .nav-link:is(:hover,.active){box-shadow:0 1px white}
+#driveHeader .mast-actions{display:flex;gap:18px;align-items:center}
+#driveHeader .drive-primary{display:inline-flex;align-items:center;justify-content:center;gap:13px;padding:10px 18px;border:1px solid #ffffff42;border-radius:3px;background:#171719;color:white;font:700 12px/1.25 Arial,Helvetica,sans-serif;cursor:pointer}
+#driveHeader .drive-primary:hover{background:#b4283c}
+#driveHeader .sb-ico{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#sbDock button:focus-visible,#driveHeader button:focus-visible{outline:2px solid #ff6671}
+@media(max-width:1180px){#driveHeader .mast-chat span{display:none}#driveHeader .mast-actions{gap:10px}}
+@media(max-width:1040px){:root{--mast:68px;--rail:5vw}#driveHeader #navigation{display:none!important}html body>header#driveHeader{gap:0}}
+@media(max-width:760px){:root{--mast:62px;--rail:5.1vw}#driveHeader .drive-primary{padding:10px 12px;gap:7px}}
+.sb-service-shell .sb-out{display:inline-block;vertical-align:middle;flex-shrink:0;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+
+/* STANCEBOUND public navigation */
+:root{--sb-rest:env(safe-area-inset-bottom,0px);--sb-bar:64px;--sb-clearance:calc(var(--sb-bar) + var(--sb-rest) + 28px);--sb-ease-out:cubic-bezier(.18,.82,.25,1)}
+html:not([data-stancebound-route]){scroll-padding-bottom:var(--sb-clearance)}
+#driveHeader .sb-brand-group{display:flex;align-items:center;gap:8px;min-width:0}
+#driveHeader .sb-brand-group button{display:grid;place-items:center;cursor:pointer;background:none;border:0;color:#eee;box-shadow:none;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+#driveHeader .sb-brand{width:144px;height:54px;overflow:visible}
+#driveHeader .sb-brand i{display:block;width:100%;height:100%;background:var(--mark) left center/contain no-repeat;transition:transform .25s var(--sb-ease-out)}
+#driveHeader .sb-brand:hover i{transform:scale(1.035)}
+#driveHeader [data-sb-site-back]{width:44px;height:44px;margin-left:-12px!important;border-radius:50%!important;flex:none}
+#driveHeader [data-sb-site-back] svg{fill:none;width:23px;height:23px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#driveHeader [data-sb-site-back]:hover{background:#ffffff14}
+#driveHeader [data-sb-site-back]:disabled,body:has(#home.active) #driveHeader [data-sb-site-back]{display:none!important}
+#driveHeader .mast-actions{margin-right:0!important}
+#driveHeader .mast-actions .drive-primary{white-space:nowrap;min-height:40px}
+#driveHeader .mast-actions .drive-primary svg{display:block;width:16px;height:16px}
+@media(max-width:1040px){
+  #driveHeader .mast-chat{display:none!important}
+  #driveHeader .sb-brand{width:clamp(110px,31vw,137px);height:46px}
+  #driveHeader .sb-brand-group{gap:4px}
+}
+@media(max-width:366px){
+  #driveHeader .sb-brand{width:100px}
+  #driveHeader .sb-brand-group{gap:0}
+  #driveHeader .mast-actions .drive-primary{padding-inline:10px}
+}
+/* Leave taps, text selection and the on-screen keyboard unobstructed. */
+html[data-stancebound-route] #sbDock,html.sb-boot-lock #sbDock,html.sb-overlay-locked #sbDock,body:has(#sbQuoteOverlay:not([hidden]),#sbLegalOverlay.sb-legal-open,#sbReferralPortal:not([hidden]),#sbFinalConfirmation.show,#sbpModal.open,.product-modal.open,.lightbox.open) #sbDock{display:none!important}
+html:not([data-stancebound-route]) body>footer{padding-bottom:var(--sb-clearance)!important}
+@media(max-width:1040px),(pointer:coarse){
+ body:has(textarea:focus,input:is(:not([type]),[type="text"],[type="email"],[type="number"],[type="tel"],[type="search"],[type="url"],[type="password"]):focus,[contenteditable=true]:focus) #sbDock{visibility:hidden;pointer-events:none}
+}
+html.sb-wheel-open,html.sb-wheel-open body{overflow:hidden!important;overscroll-behavior:none}
+#sbDock{
+  --disc:56px;--fan:min(416px,calc(100vw - 16px),calc(200dvh - 188px));
+  display:block;position:fixed;inset:auto 0 0;z-index:1100;isolation:isolate;
+  box-sizing:border-box;height:calc(var(--sb-bar) + var(--sb-rest));pointer-events:none;
+  font-family:Arial,Helvetica,sans-serif;color:white;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;
+}
+#sbDock *{box-sizing:border-box}
+#sbDock button{appearance:none;background:none;border:0;padding:0;margin:0;cursor:pointer;font:600 11.5px/1.14 Arial,Helvetica,sans-serif;text-transform:none;letter-spacing:0;text-align:center;position:relative;color:#b4b4b8;touch-action:manipulation;box-shadow:none;border-radius:0;outline-offset:-3px!important}
+#sbDock svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;width:24px;height:24px;overflow:visible;pointer-events:none}
+#sbDock .sb-strip{position:relative;z-index:3;width:100%;height:100%;margin:auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start;pointer-events:auto;padding:0 max(3px,env(safe-area-inset-right)) var(--sb-rest) max(3px,env(safe-area-inset-left));background:rgba(9,9,10,.977);border-top:1px solid #ffffff26;box-shadow:0 -6px 22px #0004}
+#sbDock .sb-tab,#sbDock #sbHub{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;height:calc(var(--sb-bar) - 1px);min-width:0;transition:color .22s ease}
+#sbDock .sb-tab svg{transition:transform .32s var(--sb-ease-out)}
+#sbDock .sb-tab[aria-current],#sbDock #sbHub{color:white}
+#sbDock .sb-tab[aria-current] .sbf{fill:currentColor}
+#sbDock .sb-tab[aria-current] .sbc{stroke:#101012}
+#sbDock .sb-tab[aria-current] svg{animation:sb-tab-in .38s var(--sb-ease-out)}
+@keyframes sb-tab-in{0%{transform:scale(.86)}55%{transform:translateY(-1.5px) scale(1.07)}}
+#sbDock .sb-tab:active svg{transform:scale(.84)}
+#sbDock .sb-runner{position:absolute;top:-1px;left:0;height:2px;width:20%;transform:translateX(var(--at,0%));pointer-events:none;transition:transform .34s var(--sb-ease-out),opacity .18s}
+#sbDock .sb-runner:before{content:"";display:block;width:27px;height:100%;margin:auto;border-radius:0 0 3px 3px;background:#eeeff1}
+#sbDock:not(:has(.sb-tab[aria-current])) .sb-runner,#sbDock.is-open .sb-runner{opacity:0}
+#sbDock #sbHub{touch-action:none;-webkit-touch-callout:none;justify-content:flex-end;gap:0;overflow:visible}
+#sbDock .sb-hub-name{position:absolute;bottom:calc((var(--sb-bar) - 43px)/2);font:inherit}
+#sbDock .sb-hub-rim{
+ position:absolute;bottom:27px;width:var(--disc);height:var(--disc);display:grid;place-items:center;
+ border-radius:50%;background:conic-gradient(from 35deg,#59595d,#dadada 13%,#434347 25%,#87878d 39%,#eee 46%,#56565c 58%,#b4b4b8 74%,#fff 82%,#59595d);
+ box-shadow:0 0 0 4px #09090a,0 3px 13px #000b;transition:transform .36s var(--sb-ease-out);
+}
+#sbDock .sb-hub-rim:before,#sbDock .sb-hub-rim:after{content:"";position:absolute;border-radius:50%;inset:1.5px;background:linear-gradient(135deg,#2c2c30,#080809 60%,#1d1d20);box-shadow:inset 0 0 0 2px #0a0a0a, inset 0 0 0 3px #ffffff16}
+#sbDock .sb-hub-rim:after{inset:-4px;background:none;box-shadow:none;border:2px solid transparent;border-top-color:#cf3947;transform:rotate(0deg);transition:transform .4s var(--sb-ease-out)}
+#sbDock .sb-hub-rim i{width:61%;height:62%;display:block;background:var(--shield) center/contain no-repeat;filter:brightness(2.9);position:relative;transform-origin:center;transition:opacity .17s,transform .32s}
+#sbDock .sb-hub-rim svg{position:absolute;opacity:0;transform:rotate(-60deg) scale(.45);transition:opacity .17s,transform .32s;width:28px;height:28px}
+#sbHub:active .sb-hub-rim{transform:scale(.93)}
+#sbDock.is-open .sb-hub-rim i{opacity:0;transform:rotate(60deg) scale(.45)}
+#sbDock.is-open .sb-hub-rim svg{opacity:1;transform:none}
+#sbDock.is-open .sb-hub-rim:after{transform:rotate(180deg)}
+#sbDock .sb-shade{position:fixed;inset:0;visibility:hidden;opacity:0;background:linear-gradient(to bottom,#0007,#000b 75%,#000d);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:opacity .22s,visibility 0s .24s;touch-action:none}
+#sbDock #sbWheel{
+  position:absolute;z-index:2;bottom:100%;left:50%;width:var(--fan);aspect-ratio:2/1;
+  border-radius:50% 50% 0 0/100% 100% 0 0;overflow:hidden;
+  background:radial-gradient(ellipse 50% 100% at 50% 100%,#070708 32%,#18181b 34%,#0f0f11 72%,#171719 86.5%,#09090a 87%,#1d1d1e 100%);
+  opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,14px) scale(.75);transform-origin:50% 100%;
+  transition:transform .21s ease-in,opacity .16s,visibility 0s .22s;box-shadow:0 -10px 48px #0007;touch-action:none;
+}
+#sbDock.is-open .sb-shade,#sbDock.is-open #sbWheel{pointer-events:auto;visibility:visible;opacity:1;transition:transform .34s var(--sb-ease-out),opacity .18s,visibility 0s}
+#sbDock.is-open #sbWheel{transform:translateX(-50%)}
+#sbDock .sb-dial{width:100%;height:100%;stroke-width:1;position:absolute;inset:0;z-index:2}
+#sbDock .sb-slice{position:absolute;left:var(--sx);top:var(--sy);width:23%;height:31%;transform:translate(-50%,-50%);pointer-events:none;overflow:visible;cursor:pointer;color:#f1f1f3;touch-action:none;white-space:nowrap;border:0;outline:none!important;font-size:clamp(10px,3.06vw,13px)}
+#sbDock .sb-slice:before{content:"";position:absolute;width:calc(100% / .23);height:calc(100% / .31);left:calc(50% - var(--sx) / .23);top:calc(50% - var(--sy) / .31);clip-path:var(--sector);pointer-events:auto;transition:background-color .16s}
+#sbDock:not(.is-open) .sb-slice:before{pointer-events:none}
+#sbDock .sb-slice span{display:flex;align-items:center;flex-direction:column;gap:6px;position:absolute;left:50%;top:50%;transform:translate(-50%,-24%);opacity:0;transition:opacity .12s,transform .24s var(--sb-ease-out);pointer-events:none}
+#sbDock.is-open .sb-slice span{opacity:1;transform:translate(-50%,-50%);transition-delay:var(--delay)}
+#sbDock .sb-slice svg{width:clamp(19px,5.8vw,24px);height:auto;aspect-ratio:1}
+#sbDock .sb-slice[aria-current]:before{background:#ffffff18;color:#fff}
+#sbDock .sb-slice[aria-current] svg{stroke:#ff7b87}
+#sbDock .sb-slice:focus-visible:before,#sbDock .sb-slice.is-target:before,#sbDock .sb-slice:active:before{background-color:#982234;color:#fff}
+#sbDock .sb-slice:focus-visible svg,#sbDock .sb-slice.is-target svg{stroke:white}
+@media(hover:hover){
+ #sbDock .sb-slice:hover:before{background-color:#952436;color:white}
+ #sbDock .sb-tab:hover{color:white}
+ #sbDock .sb-tab:hover svg{transform:translateY(-2px)}
+ #sbDock:not(.is-open) #sbHub:hover .sb-hub-rim{transform:translateY(-3px)}
+}
+@media(max-width:360px){#sbDock button{font-size:10.5px}#sbDock .sb-slice span{gap:4px}#sbDock{--disc:52px}}
+@media(min-width:641px){
+ #sbDock{bottom:calc(16px + var(--sb-rest));height:var(--sb-bar)}
+ #sbDock .sb-strip{width:440px;padding:0;border-radius:21px;border:1px solid #ffffff36;background:#09090afa;box-shadow:0 10px 26px #0009}
+ #sbDock #sbWheel{bottom:calc(100% - 1px)}
+ #sbDock .sb-runner{width:calc(20% - 1px)}
+}
+@media(min-width:1041px){
+ #sbDock{left:auto;right:max(14px,calc((100vw - 1760px)/2));width:440px}
+ #sbDock #sbHub{order:1}
+ #sbDock #sbWheel{transform-origin:95% 100%}
+ #sbDock .sb-runner{display:none}
+ #sbDock:not(.is-open) .sb-strip{background:none;border-color:transparent;box-shadow:none;pointer-events:none}
+ #sbDock:not(.is-open) .sb-tab,#sbDock:not(.is-open) .sb-runner{visibility:hidden;pointer-events:none}
+ #sbDock #sbHub{pointer-events:auto}
+ #sbDock:not(.is-open) .sb-hub-name{background:#08080aee;border:1px solid #ffffff26;border-radius:16px;padding:4px 11px;bottom:0}
+ #sbDock:not(.is-open) .sb-hub-rim{bottom:25px}
+}
+@media(max-height:380px){#sbDock{--sb-bar:54px;--disc:48px;bottom:var(--sb-rest)}#sbDock .sb-hub-rim{bottom:21px}#sbDock .sb-slice span{gap:3px}#sbDock .sb-slice svg{width:19px}}
+@media(prefers-reduced-motion:reduce){#sbDock *,#driveHeader *{animation:none!important;transition:none!important}}
+#sbDock.is-dragging #sbWheel,#sbDock.is-dragging .sb-slice span{transition:none}
+#sbDock.sb-more-active:not(.is-open) .sb-hub-rim:after{border-color:#be3443}
+#driveHeader .sb-brand i{position:relative;background:none}
+#driveHeader .sb-brand i:before,#driveHeader .sb-brand i:after{position:absolute;inset:0;content:"";background:var(--mark) left center/contain no-repeat;transition:opacity .22s,transform .32s var(--sb-ease-out);transform-origin:left center}
+#driveHeader .sb-brand i:after{background-image:var(--shield);width:39px;filter:brightness(3);opacity:0;transform:scale(.8)}
+#driveHeader.sb-over-crest .sb-brand i:before{opacity:0;transform:scale(.85)}
+#driveHeader.sb-over-crest .sb-brand i:after{opacity:1;transform:none}
+@media(max-width:760px){#driveHeader .sb-brand i:after{width:34px}}
+/* Reserve the first screen for the estimate and its action above the dock. */
+@media(max-width:690px) and (orientation:portrait){
+ #pricing .sbp-content>.price-head{margin-top:18px;gap:13px}
+ body #pricing .content.sbp-content{gap:16px}
+ #pricing #full-deep-detail .price-story{padding-block:17px}
+ #pricing #full-deep-detail .price-story h2{margin-top:clamp(46px,calc(100svh - 789px),24vw);margin-bottom:9px}
+ #pricing #full-deep-detail .sbcp-integrated{padding-top:16px;row-gap:13px}
+ #home #sbDrive{padding-top:clamp(23px,calc(9svh - 48px),46px);padding-bottom:13px}
+ #home #home-subtitle{margin-top:17px}
+ #home .drive-actions{margin-top:16px}
+ #home #sbDrive .sb-social-row{margin-top:7px}
+ #home #drive-services button{min-height:clamp(157px,min(44vw,calc(100svh - 685px)),214px);padding:18px}
+}
+@media(max-width:690px) and (max-height:804px) and (orientation:portrait){
+ #pricing #full-deep-detail .price-story .price-detail{margin-top:12px}
+ #pricing #full-deep-detail .price-story h2{margin-top:35px}
+ #pricing #full-deep-detail .sbcp-integrated{row-gap:10px}
+}
 </style>
-</head><body><header>
-<button aria-label="Go to STANCEBOUND home" class="header-logo" onclick="goRoot('home')" type="button">
-<img alt="STANCEBOUND" src="/images/stanceboundlogo.png?v=30"/>
-</button>
-<button aria-controls="navigation" aria-expanded="false" aria-label="Open navigation" class="menu-button" onclick="toggleMenu()" type="button">
-      ☰
-    </button>
-<nav id="navigation">
-<button class="nav-link active" data-page="home" onclick="goRoot('home')">
-        Home
-      </button>
-<button class="nav-link" data-page="detailing" onclick="goRoot('detailing')">
-        Detailing
-      </button>
-<button class="nav-link" data-page="pricing" onclick="goRoot('pricing')">
-        Prices
-      </button>
-<button class="nav-link" data-page="photography" onclick="goRoot('photography')">
-        Photography
-      </button>
-<button class="nav-link" data-page="about" onclick="goRoot('about')">
-        About
-      </button>
-<button class="nav-link" data-page="shop" onclick="goRoot('shop')">
-        Shop
-      </button>
-<button class="nav-link" data-page="reviews" onclick="goRoot('reviews')">Reviews</button>
-<button class="nav-link" data-page="booking" onclick="goRoot('booking')">
-        Booking
-      </button>
-<button class="nav-link" data-page="contact" onclick="goRoot('contact')">
-        Chat
-      </button>
-</nav>
-</header><main class="sb-service-shell" id="sbPublicMain" tabindex="-1"><div class="sb-service-hero"><img alt="STANCEBOUND Detailing" class="hero-logo" src="/images/logo(1).png?v=30"/><div class="tagline">Cleaner · Higher · Further</div><div class="sb-service-eyebrow">01 / Detailing · Carmarthenshire</div><h1>Mobile Car Valeting in Llanelli</h1><p class="sb-service-lead">Mobile car valeting and detailing for everyday drivers, family cars, modified builds and performance vehicles. STANCEBOUND brings careful, considered car care to you.</p><div class="sb-service-actions"><a href="/#booking">REQUEST A BOOKING ↗</a><a href="/#pricing">VIEW SERVICES &amp; PRICES ↗</a></div></div><nav class="sb-service-next" aria-label="Explore other STANCEBOUND services"><p class="sb-next-label">Explore more STANCEBOUND services</p><div class="sb-service-next-grid"><a href="/headlight-restoration/"><span>Headlight Restoration</span><small>EXPLORE ↗</small></a><a href="/areas-covered/"><span>Areas Covered</span><small>EXPLORE ↗</small></a></div></nav><section class="sb-condition-preview" data-sb-condition-preview aria-label="Illustrative detailing price preview">
+</head><body><header id="driveHeader"><div class="sb-brand-group"><button type="button" data-sb-site-back aria-label="Go back to the previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7"/></svg></button><button class="sb-brand" type="button" aria-label="STANCEBOUND home" onclick="goRoot('home')"><i aria-hidden="true"></i></button></div><nav id="navigation" aria-label="Main pages"><button type="button" class="nav-link" data-page="home" onclick="goRoot('home')">Home</button><button type="button" class="nav-link" data-page="pricing" onclick="goRoot('pricing')">Services &amp; Prices</button><button type="button" class="nav-link" data-page="detailing" onclick="goRoot('detailing')">Our Work</button><button type="button" class="nav-link" data-page="reviews" onclick="goRoot('reviews')">Reviews</button><button type="button" class="nav-link" data-page="about" onclick="goRoot('about')">About</button><button type="button" class="nav-link" data-page="shop" onclick="goRoot('shop')">Shop</button></nav><i class="mast-line"></i><div class="mast-actions"><button type="button" class="mast-chat" onclick="goRoot('contact')" aria-label="Chat with us"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 16a9 9 0 1 0-16 0l-1 5 5-1a9 9 0 0 0 12-4Z"/><path d="M8 11h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.2"/></svg><span>Chat</span></button><button type="button" onclick="goRoot('booking')" class="drive-primary">Get a quote <svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button></div></header>
+<main class="sb-service-shell" id="sbPublicMain" tabindex="-1"><div class="sb-service-hero"><img alt="STANCEBOUND Detailing" class="hero-logo" src="/images/logo(1).png?v=30"/><div class="tagline">Cleaner · Higher · Further</div><div class="sb-service-eyebrow">01 / Detailing · Carmarthenshire</div><h1>Mobile Car Valeting in Llanelli</h1><p class="sb-service-lead">Mobile car valeting and detailing for everyday drivers, family cars, modified builds and performance vehicles. STANCEBOUND brings careful, considered car care to you.</p><div class="sb-service-actions"><a href="/#booking">REQUEST A BOOKING <svg class="sb-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a href="/#pricing">VIEW SERVICES &amp; PRICES <svg class="sb-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></div><nav class="sb-service-next" aria-label="Explore other STANCEBOUND services"><p class="sb-next-label">Explore more STANCEBOUND services</p><div class="sb-service-next-grid"><a href="/headlight-restoration/"><span>Headlight Restoration</span><small>EXPLORE <svg class="sb-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></small></a><a href="/areas-covered/"><span>Areas Covered</span><small>EXPLORE <svg class="sb-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></small></a></div></nav><section class="sb-condition-preview" data-sb-condition-preview aria-label="Illustrative detailing price preview">
 <div class="sbcp-eyebrow">STANCEBOUND / INSTANT PRICE PREVIEW</div>
 <h2>How dirty is your vehicle?</h2>
 <p class="sbcp-copy">Slide to explore how the condition of your car can affect an indicative detailing price.</p>
@@ -4809,32 +4851,8 @@ html.sb-boot-lock .sb-quick-links,body.intro-running .sb-quick-links{display:non
 <input id="sb-condition-slider-service" type="range" min="0" max="4" step="1" value="2" aria-label="Vehicle dirtiness, from very light to heavily soiled">
 <div class="sbcp-scale"><span>Very light dirt</span><span>Heavily soiled</span></div>
 <p class="sbcp-disclaimer"><strong>Illustrative preview only, not a quote.</strong> Your final personalised quote depends on the services selected, vehicle size, condition and travel. Sliding does not change your booking price.</p>
-<a class="sbcp-cta" href="/#booking">REQUEST YOUR PERSONALISED QUOTE ↗</a>
-</section><section class="sb-service-section"><div class="sb-service-index">STANCEBOUND / 01</div><h2>Car care that fits your vehicle.</h2><p>From a practical refresh to more detailed interior and exterior care, the approach is tailored to the condition of your car. No modified-car requirement. Every vehicle deserves attention to detail.</p><div class="sb-service-grid"><article class="sb-service-card"><small>01 / INTERIOR</small><h3>Interior care</h3><p>Vacuuming, surfaces, plastics, glass and careful attention to the areas that collect daily dirt.</p></article><article class="sb-service-card"><small>02 / EXTERIOR</small><h3>Exterior detailing</h3><p>A methodical wash process for paintwork, wheels and visible exterior finishes.</p></article><article class="sb-service-card"><small>03 / ALL VEHICLES</small><h3>Everyday to modified</h3><p>Family cars, daily drivers, enthusiast builds and performance cars are all welcome.</p></article><article class="sb-service-card"><small>04 / LOCAL SERVICE</small><h3>South Wales coverage</h3><p>Based around Llanelli, with enquiries welcome from Carmarthen, Ammanford, Swansea and surrounding areas.</p></article></div></section><section class="sb-service-section"><div class="sb-service-index">STANCEBOUND / 02</div><h2>Before you book.</h2><div class="sb-service-faq"><details><summary>Do you only detail modified cars?</summary><p>No. STANCEBOUND works with everyday cars, family vehicles, modified cars and performance vehicles.</p></details><details><summary>Can I request a booking online?</summary><p>Yes. Use the booking form on the main STANCEBOUND website to request a suitable date.</p></details><details><summary>Can I ask about my vehicle first?</summary><p>Yes. You can contact STANCEBOUND to discuss your vehicle and the work you have in mind.</p></details></div></section><p class="sb-service-contact">Need advice before booking? <a href="/#contact">CHAT WITH STANCEBOUND ↗</a></p><div class="sb-service-bottom"><span>STANCEBOUND · SOUTH WALES</span><a href="/#home">BACK TO MAIN WEBSITE ↗</a></div></main><div class="radial-backdrop" id="radialBackdrop"></div><div aria-label="Site menu" class="radial-nav" id="radialNav">
-<div class="radial-items" id="radialItemsV43" inert="">
-<div class="sb-menu-caption">Explore STANCEBOUND</div>
-<button class="radial-item active" data-page="home" type="button">Home</button>
-<button class="radial-item" data-page="pricing" type="button">Services &amp; Prices</button>
-<button class="radial-item" data-page="detailing" type="button">Our Work</button>
-<button class="radial-item" data-page="reviews" type="button">Reviews</button>
-<button class="radial-item sb-menu-quote" data-page="booking" type="button">Get a Quote</button>
-<div class="sb-menu-secondary"><button class="radial-item" data-page="about" type="button">About</button><button class="radial-item" data-page="shop" type="button">Shop</button></div>
-</div>
-<button aria-controls="radialItemsV43" aria-expanded="false" aria-label="Open menu" class="radial-toggle" id="radialToggle" type="button"><img alt="" aria-hidden="true" onerror="this.src='/images/stanceboundlogo.png'" src="/images/stanceboundlogo.png?v=30"/></button><span class="sb-menu-label">Menu</span>
-</div><script id="sb-service-original-menu-control">(()=>{
- const nav=document.getElementById('radialNav'),toggle=document.getElementById('radialToggle'),items=document.getElementById('radialItemsV43'),backdrop=document.getElementById('radialBackdrop');
- if(!nav||!toggle||!items||!backdrop)return;
- const close=()=>setOpen(false);
- function setOpen(open){nav.classList.toggle('open',open);backdrop.classList.toggle('show',open);items.inert=!open;toggle.setAttribute('aria-expanded',String(open));toggle.setAttribute('aria-label',open?'Close menu':'Open menu');document.body.classList.toggle('sb-service-menu-open',open)}
- setOpen(false);
- toggle.addEventListener('click',e=>{e.preventDefault();setOpen(!nav.classList.contains('open'))});
- backdrop.addEventListener('click',close);document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
- // Gentle pointer-responsive movement, like the homepage button.
- toggle.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=toggle.getBoundingClientRect();toggle.style.setProperty('--sb-tilt-x',((e.clientX-r.left-r.width/2)/r.width*5).toFixed(1)+'px');toggle.style.setProperty('--sb-tilt-y',((e.clientY-r.top-r.height/2)/r.height*5).toFixed(1)+'px')});
- toggle.addEventListener('pointerleave',()=>{toggle.style.setProperty('--sb-tilt-x','0px');toggle.style.setProperty('--sb-tilt-y','0px')});
- nav.querySelectorAll('.radial-item[data-page]').forEach(btn=>btn.addEventListener('click',()=>{const p=btn.dataset.page;location.href='/#'+(p==='pricing'?'pricing':p==='contact'?'contact':p)}));
-})();</script>
-<script id="sb-condition-preview-js-v1">
+<a class="sbcp-cta" href="/#booking">REQUEST YOUR PERSONALISED QUOTE <svg class="sb-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</section><section class="sb-service-section"><div class="sb-service-index">STANCEBOUND / 01</div><h2>Car care that fits your vehicle.</h2><p>From a practical refresh to more detailed interior and exterior care, the approach is tailored to the condition of your car. No modified-car requirement. Every vehicle deserves attention to detail.</p><div class="sb-service-grid"><article class="sb-service-card"><small>01 / INTERIOR</small><h3>Interior care</h3><p>Vacuuming, surfaces, plastics, glass and careful attention to the areas that collect daily dirt.</p></article><article class="sb-service-card"><small>02 / EXTERIOR</small><h3>Exterior detailing</h3><p>A methodical wash process for paintwork, wheels and visible exterior finishes.</p></article><article class="sb-service-card"><small>03 / ALL VEHICLES</small><h3>Everyday to modified</h3><p>Family cars, daily drivers, enthusiast builds and performance cars are all welcome.</p></article><article class="sb-service-card"><small>04 / LOCAL SERVICE</small><h3>South Wales coverage</h3><p>Based around Llanelli, with enquiries welcome from Carmarthen, Ammanford, Swansea and surrounding areas.</p></article></div></section><section class="sb-service-section"><div class="sb-service-index">STANCEBOUND / 02</div><h2>Before you book.</h2><div class="sb-service-faq"><details><summary>Do you only detail modified cars?</summary><p>No. STANCEBOUND works with everyday cars, family vehicles, modified cars and performance vehicles.</p></details><details><summary>Can I request a booking online?</summary><p>Yes. Use the booking form on the main STANCEBOUND website to request a suitable date.</p></details><details><summary>Can I ask about my vehicle first?</summary><p>Yes. You can contact STANCEBOUND to discuss your vehicle and the work you have in mind.</p></details></div></section><p class="sb-service-contact">Need advice before booking? <a href="/#contact">CHAT WITH STANCEBOUND <svg class="sb-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></p><div class="sb-service-bottom"><span>STANCEBOUND · SOUTH WALES</span><a href="/#home">BACK TO MAIN WEBSITE <svg class="sb-out" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></main><script id="sb-condition-preview-js-v1">
 (function(){
 function init(){
  document.querySelectorAll('[data-sb-condition-preview]').forEach(function(card){
@@ -4847,15 +4865,30 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
-</script><div class="sb-quick-links" aria-label="Quick contact and quote"><div class="sb-bottom-left"><button class="sb-site-back" data-sb-site-back type="button" aria-label="Go back to the previous page" title="Go back">←</button><button data-quick-page="contact" type="button">Chat</button></div><button class="sb-quick-quote" data-quick-page="booking" type="button">Get a quote ↗</button></div><script id="sb-clean-navigation-controller">(()=>{
- const nav=document.getElementById('radialNav'),toggle=document.getElementById('radialToggle'),items=document.getElementById('radialItemsV43'),quick=document.querySelector('.sb-quick-links');if(!nav||!toggle||!items)return;
- const sync=()=>{const open=nav.classList.contains('open');if(quick)quick.hidden=open;if(open)requestAnimationFrame(()=>items.querySelector('button')?.focus());else if(items.contains(document.activeElement))toggle.focus()};
- new MutationObserver(sync).observe(nav,{attributes:true,attributeFilter:['class']});
- nav.addEventListener('keydown',e=>{if(e.key!=='Tab'||!nav.classList.contains('open'))return;const buttons=[...items.querySelectorAll('button'),toggle],first=buttons[0],last=toggle;if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
- quick?.addEventListener('click',e=>{const button=e.target.closest('[data-quick-page]');if(!button)return;const page=button.dataset.quickPage;if(typeof window.showPage==='function')window.showPage(page);else location.href='/#'+page});
- sync();
-})();
-</script>
+</script><div id="sbDock" data-site="mobile-valeting-llanelli" role="navigation" aria-label="Quick navigation">
+  <div class="sb-shade" aria-hidden="true"></div>
+  <div class="sb-strip">
+    <button type="button" class="sb-tab" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sbf" d="M2.5 10.4 10.6 3a2 2 0 0 1 2.8 0l8.1 7.4v9a1.9 1.9 0 0 1-1.9 1.9h-5.1v-7.7h-5v7.7H4.4a1.9 1.9 0 0 1-1.9-1.9z"/></svg><span>Home</span></button>
+    <button type="button" class="sb-tab" data-go="pricing"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sbf" d="M3 4.5A1.5 1.5 0 0 1 4.5 3h7.6q.9 0 1.5.6l7.2 7.2a2.1 2.1 0 0 1 0 3l-7 7a2.1 2.1 0 0 1-3 0l-7.2-7.2q-.6-.6-.6-1.5z"/><circle class="sbc" cx="8.2" cy="8.2" r="1.65"/></svg><span>Prices</span></button>
+    <button type="button" id="sbHub" aria-label="Open menu" aria-expanded="false" aria-controls="sbWheel">
+      <span class="sb-hub-rim"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></span><span class="sb-hub-name">Menu</span>
+    </button>
+    <button type="button" class="sb-tab" data-go="detailing"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sbf" d="M3.6 6.8h3L8.3 4h7.4l1.7 2.8h3A1.6 1.6 0 0 1 22 8.4v10a1.6 1.6 0 0 1-1.6 1.6H3.6A1.6 1.6 0 0 1 2 18.4v-10a1.6 1.6 0 0 1 1.6-1.6Z"/><circle class="sbc" cx="12" cy="13.2" r="4.1"/></svg><span>Our work</span></button>
+    <button type="button" class="sb-tab" data-go="contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sbf" d="M21.5 11.6a9.4 9.4 0 0 1-9.6 9.1c-1.5 0-2.8-.3-4.1-.9L2.5 21l1.3-4.9a8.8 8.8 0 0 1-1.4-4.5A9.4 9.4 0 0 1 12 2.5a9.4 9.4 0 0 1 9.5 9.1Z"/><path class="sbc" d="M7.7 11.8h.1m4.1 0h.1m4.1 0h.1" stroke-width="2.5"/></svg><span>Chat</span></button>
+    <i class="sb-runner" aria-hidden="true"></i>
+  </div>
+  <div id="sbWheel" role="group" aria-label="More pages" inert><svg class="sb-dial" aria-hidden="true" viewBox="0 0 400 200">
+    <path d="M2 200a198 198 0 0 1 396 0M134 200a66 66 0 0 1 132 0" stroke="#ffffff59"/>
+    <path d="M26 200a174 174 0 0 1 348 0M144.99 160.03L60.04 98.31M178.99 135.33L146.54 35.47M221.01 135.33L253.46 35.47M255.01 160.03L339.96 98.31" stroke="#ffffff25"/>
+    <path d="M22.00 200.00L10.00 200.00M15.25 190.32L10.26 190.06M16.01 180.66L11.04 180.14M17.28 171.06L12.34 170.28M19.04 161.54L14.15 160.50M21.30 152.12L16.47 150.82M30.71 144.99L19.30 141.29M27.29 133.70L22.62 131.91M30.99 124.75L26.43 122.72M35.16 116.01L30.71 113.74M39.79 107.50L35.46 105.00M44.85 99.24L40.65 96.52M55.99 95.37L46.29 88.32M56.23 83.58L52.34 80.43M62.52 76.21L58.80 72.87M69.19 69.19L65.65 65.65M76.21 62.52L72.87 58.80M83.58 56.23L80.43 52.34M95.37 55.99L88.32 46.29M99.24 44.85L96.52 40.65M107.50 39.79L105.00 35.46M116.01 35.16L113.74 30.71M124.75 30.99L122.72 26.43M133.70 27.29L131.91 22.62M144.99 30.71L141.29 19.30M152.12 21.30L150.82 16.47M161.54 19.04L160.50 14.15M171.06 17.28L170.28 12.34M180.66 16.01L180.14 11.04M190.32 15.25L190.06 10.26M200.00 22.00L200.00 10.00M209.68 15.25L209.94 10.26M219.34 16.01L219.86 11.04M228.94 17.28L229.72 12.34M238.46 19.04L239.50 14.15M247.88 21.30L249.18 16.47M255.01 30.71L258.71 19.30M266.30 27.29L268.09 22.62M275.25 30.99L277.28 26.43M283.99 35.16L286.26 30.71M292.50 39.79L295.00 35.46M300.76 44.85L303.48 40.65M304.63 55.99L311.68 46.29M316.42 56.23L319.57 52.34M323.79 62.52L327.13 58.80M330.81 69.19L334.35 65.65M337.48 76.21L341.20 72.87M343.77 83.58L347.66 80.43M344.01 95.37L353.71 88.32M355.15 99.24L359.35 96.52M360.21 107.50L364.54 105.00M364.84 116.01L369.29 113.74M369.01 124.75L373.57 122.72M372.71 133.70L377.38 131.91M369.29 144.99L380.70 141.29M378.70 152.12L383.53 150.82M380.96 161.54L385.85 160.50M382.72 171.06L387.66 170.28M383.99 180.66L388.96 180.14M384.75 190.32L389.74 190.06M378.00 200.00L390.00 200.00" stroke="#ffffff66" stroke-width="1.1"/>
+    <path d="M200 21V8" stroke="#eb4451" stroke-width="3"/>
+    </svg>
+<button type="button" class="sb-slice" data-go="about" style="--sector:polygon(0.000% 100.000%,0.274% 89.547%,1.093% 79.209%,2.447% 69.098%,4.323% 59.326%,6.699% 50.000%,9.549% 41.221%,36.449% 80.309%,35.494% 83.250%,34.698% 86.374%,34.070% 89.648%,33.616% 93.035%,33.342% 96.498%,33.250% 100.000%);--sx:20.755%;--sy:80.995%;--delay:64ms"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.4" r="4.1"/><path d="M3.9 20.8c0-4.4 3.9-6.7 8.1-6.7s8.1 2.3 8.1 6.7"/></svg>About</span></button>
+<button type="button" class="sb-slice" data-go="reviews" style="--sector:polygon(9.549% 41.221%,12.843% 33.087%,16.543% 25.686%,20.611% 19.098%,25.000% 13.397%,29.663% 8.645%,34.549% 4.894%,44.824% 68.140%,43.187% 69.396%,41.625% 70.988%,40.155% 72.898%,38.792% 75.105%,37.552% 77.584%,36.449% 80.309%);--sx:31.779%;--sy:49.841%;--delay:32ms"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.1 3.1 6.1 6.8 1-4.9 4.9 1.1 6.8-6.1-3.2-6.1 3.2L7 14.1 2.1 9.2l6.8-1z"/></svg>Reviews</span></button>
+<button type="button" class="sb-slice" data-go="booking" style="--sector:polygon(34.549% 4.894%,39.604% 2.185%,44.774% 0.548%,50.000% 0.000%,55.226% 0.548%,60.396% 2.185%,65.451% 4.894%,55.176% 68.140%,53.483% 67.232%,51.751% 66.684%,50.000% 66.500%,48.249% 66.684%,46.517% 67.232%,44.824% 68.140%);--sx:50.000%;--sy:39.500%;--delay:0ms"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2.8"/><path d="M7.5 2.5v5m9-5v5M3 10.5h18m-12.2 5 2.1 2 4.4-4.1"/></svg>Quote</span></button>
+<button type="button" class="sb-slice" data-go="areas" style="--sector:polygon(65.451% 4.894%,70.337% 8.645%,75.000% 13.397%,79.389% 19.098%,83.457% 25.686%,87.157% 33.087%,90.451% 41.221%,63.551% 80.309%,62.448% 77.584%,61.208% 75.105%,59.845% 72.898%,58.375% 70.988%,56.813% 69.396%,55.176% 68.140%);--sx:68.221%;--sy:49.841%;--delay:32ms"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg>Areas</span></button>
+<button type="button" class="sb-slice" data-go="shop" style="--sector:polygon(90.451% 41.221%,93.301% 50.000%,95.677% 59.326%,97.553% 69.098%,98.907% 79.209%,99.726% 89.547%,100.000% 100.000%,66.750% 100.000%,66.658% 96.498%,66.384% 93.035%,65.930% 89.648%,65.302% 86.374%,64.506% 83.250%,63.551% 80.309%);--sx:79.245%;--sy:80.995%;--delay:64ms"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.7 7.5h14.6l1.2 12a1.6 1.6 0 0 1-1.7 1.7H5.2a1.6 1.6 0 0 1-1.7-1.7Z"/><path d="M8.5 9.5V6a3.5 3.5 0 0 1 7 0v3.5"/></svg>Shop</span></button></div>
+</div>
 <script id="sb-bottom-back-and-swipe">(()=>{
  const back=document.querySelector('[data-sb-site-back]');if(!back)return;
  const privateRoute=()=>['conversation','track','referrals','confirm','token','checkout'].some(k=>new URLSearchParams(location.search).has(k));
@@ -4903,6 +4936,167 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
  window.addEventListener('pageshow',()=>{busy=false;gesture=null;clear();update();try{if(sessionStorage.getItem('sb-back-transition-v1')){sessionStorage.removeItem('sb-back-transition-v1');requestAnimationFrame(enter)}}catch{}});
  const pageObserver=new MutationObserver(update);document.querySelectorAll('main>.page').forEach(p=>pageObserver.observe(p,{attributes:true,attributeFilter:['class']}));
  update();
+})();
+</script>
+
+<script id="sb-crown-controls">
+/* All paths use one switcher. The main document keeps its own router and history. */
+(() => {
+  const dock=document.getElementById('sbDock');
+  if(!dock || document.documentElement.hasAttribute('data-stancebound-route')) return;
+  const hub=dock.querySelector('#sbHub');
+  const name=hub.querySelector('.sb-hub-name');
+  const wheel=dock.querySelector('#sbWheel');
+  const pages=Array.from(document.querySelectorAll('#sbPublicMain > .page'));
+  const shortcuts=Array.from(wheel.querySelectorAll('[data-go]'));
+  const tabs=Array.from(dock.querySelectorAll('.sb-tab'));
+  const options=Array.from(document.querySelectorAll('#sbDock [data-go],#navigation [data-page]'));
+  const strip=dock.querySelector('.sb-strip');
+  const root=dock.dataset.site==='main';
+  const doc=document.documentElement;
+  const header=document.getElementById('driveHeader');
+  const hero=document.querySelector('#sbDrive .sb-crest, .sb-service-hero .hero-logo');
+  let opened=false, drag=null, highlight, watcher, page;
+  let ignoreNextClick=false;
+  const motion=()=>!matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function markCurrent(){
+    const current=root?pages.find(el=>el.classList.contains('active'))?.id:
+      dock.dataset.site==='areas-covered'?'areas':'pricing';
+    if(!current||current===page)return;
+    page=current;
+    if(opened) setOpen(false);
+    let active=current;
+    if(current==='photography'||current.startsWith('detail-')) active='detailing';
+    if(current==='bookingThanks')active='booking';
+    for (const item of options){
+      const selected=(item.dataset.go||item.dataset.page)===active;
+      if(item.dataset.page)item.classList.toggle('active',selected);
+      if(selected)item.setAttribute('aria-current',current===active?'page':'location');
+      else item.removeAttribute('aria-current');
+    }
+    const index=tabs.findIndex(el=>el.dataset.go===active);
+    if(index>=0)strip.style.setProperty('--at',((index>1?index+1:index)*100)+'%');
+    dock.classList.toggle('sb-more-active',shortcuts.some(el=>el.dataset.go===active));
+  }
+  const observed=new MutationObserver(markCurrent);
+  pages.forEach(el=>observed.observe(el,{attributes:true,attributeFilter:['class']}));
+  markCurrent();
+  if(hero&&'IntersectionObserver' in window){
+    const mast=new IntersectionObserver(entries=>{
+      header.classList.toggle('sb-over-crest',entries[0].isIntersecting);
+    },{rootMargin:'-'+header.offsetHeight+'px 0px 0px 0px',threshold:.06});
+    mast.observe(hero);
+  }
+  function hover(item){
+    if(item===highlight)return;
+    highlight?.classList.remove('is-target');
+    highlight=item;
+    item?.classList.add('is-target');
+  }
+  function setOpen(next,keyboard=false){
+    if(opened===next)return;
+    opened=next;
+    dock.classList.toggle('is-open',next);
+    doc.classList.toggle('sb-wheel-open',next);
+    wheel.inert=!next;
+    wheel.setAttribute('aria-hidden',String(!next));
+    hub.setAttribute('aria-expanded',String(next));
+    hub.setAttribute('aria-label',next?'Close menu':'Open menu');
+    name.textContent=next?'Close':'Menu';
+    hover(null);
+    if(next){
+      if('CloseWatcher' in window){
+        try{
+          watcher=new CloseWatcher();
+          watcher.addEventListener('close',()=>setOpen(false),{once:true});
+        }catch{}
+      }
+      if(keyboard)(shortcuts.find(el=>el.hasAttribute('aria-current'))||shortcuts[0]).focus({preventScroll:true});
+      else hub.focus({preventScroll:true});
+    }else{
+      watcher?.destroy();watcher=null;
+      if(dock.contains(document.activeElement)||document.activeElement===document.body)hub.focus({preventScroll:true});
+      dock.classList.remove('is-dragging');
+      drag=null;
+    }
+  }
+  function go(key,keyboard=false){
+    setOpen(false);
+    if(key==='areas'){
+      if(dock.dataset.site==='areas-covered')window.scrollTo({top:0,behavior:motion()?'smooth':'instant'});
+      else location.assign('/areas-covered/');
+      return;
+    }
+    if(root&&typeof window.showPage==='function'){
+      const result=window.showPage(key);
+      if(keyboard)Promise.resolve(result).then(()=>document.getElementById('sbPublicMain')?.focus({preventScroll:true}));
+    }else location.assign('/#'+key);
+  }
+  dock.addEventListener('click',e=>{
+    if(ignoreNextClick&&e.detail){ignoreNextClick=false;return}
+    const item=e.target.closest('[data-go]');
+    if(item) go(item.dataset.go,!e.detail);
+    else if(hub.contains(e.target))setOpen(!opened,!e.detail);
+    else if(opened)setOpen(false);
+  });
+  document.addEventListener('keydown',e=>{
+    if(!opened)return;
+    if(e.key==='Escape'){e.preventDefault();setOpen(false);return}
+    const focus=document.activeElement;
+    if(e.key==='Tab'){
+      const list=[...shortcuts,...strip.querySelectorAll('button')];
+      const i=list.indexOf(focus);
+      e.preventDefault();
+      list[(i+(e.shiftKey?-1:1)+list.length)%list.length].focus({preventScroll:true});
+      return;
+    }
+    const i=shortcuts.indexOf(focus);
+    let j;
+    if(e.key==='ArrowLeft')j=i<0?4:(i+4)%5;
+    if(e.key==='ArrowRight')j=(i+1)%5;
+    if(e.key==='ArrowUp')j=2;
+    if(e.key==='ArrowDown')j=-1;
+    if(j!==undefined){e.preventDefault();(shortcuts[j]||hub).focus({preventScroll:true})}
+  });
+  // One continuous thumb gesture from the badge to a segment, or tap twice.
+  hub.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    ignoreNextClick=false;
+    drag={x:e.clientX,y:e.clientY,id:e.pointerId,started:false};
+    try{hub.setPointerCapture(e.pointerId)}catch{}
+  });
+  const targetAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('#sbWheel [data-go]');
+  hub.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    if(!drag.started){
+      if(drag.y-e.clientY<10)return;
+      drag.started=true;
+      dock.classList.add('is-dragging');
+      setOpen(true);
+    }
+    hover(targetAt(e));
+  });
+  hub.addEventListener('pointerup',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    const started=drag.started;
+    drag=null;
+    if(!started)return;
+    const choice=targetAt(e);
+    ignoreNextClick=true;
+    setTimeout(()=>{ignoreNextClick=false},420);
+    dock.classList.remove('is-dragging');
+    hover(null);
+    if(choice)go(choice.dataset.go);
+    else if(e.clientY>wheel.getBoundingClientRect().bottom+4)setOpen(false);
+  });
+  hub.addEventListener('lostpointercapture',()=>{
+    if(drag?.started)setOpen(false);
+    drag=null;
+  });
+  hub.addEventListener('contextmenu',e=>e.preventDefault());
+  addEventListener('pagehide',()=>setOpen(false));
+  addEventListener('popstate',()=>setOpen(false),true);
+  addEventListener('pageshow',markCurrent);
 })();
 </script>
 </body></html>
