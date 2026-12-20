@@ -388,6 +388,148 @@ html.sb-wheel-open,html.sb-wheel-open body{overflow:hidden!important;overscroll-
  #pricing #full-deep-detail .sbcp-integrated{row-gap:10px}
 }
 </style>
+
+<style id="sb-touch-motion">
+/* Thumb tracking, quick bar and dial */
+#sbDock{--sb-hot:#f13749;--sb-hot-deep:#b5122a;--sb-pop:cubic-bezier(.2,.87,.24,1.31)}
+#sbDock .sb-strip button,#sbDock #sbWheel button{touch-action:none;-webkit-touch-callout:none}
+#sbDock .sb-strip .sb-tab{isolation:isolate;transition:color .13s}
+#sbDock .sb-strip .sb-tab:before{content:"";position:absolute;inset:3px 3px 4px;z-index:-1;border-radius:12px;background:linear-gradient(145deg,#ec3044,#a70a23);opacity:0;transform:scale(.82);transition:opacity .14s,transform .24s var(--sb-pop);box-shadow:inset 0 1px #ffffff45,0 4px 14px #e5193324}
+#sbDock .sb-strip .sb-tab.is-target:before{opacity:1;transform:scale(1);transition-duration:60ms,.2s}
+#sbDock .sb-strip .sb-tab.is-target{color:white}
+#sbDock .sb-strip .sb-tab.is-target .sbc{stroke:currentColor}
+#sbDock .sb-strip .sb-tab.is-target[aria-current] .sbc{stroke:#b41228}
+#sbDock .sb-tab svg,#sbDock .sb-tab span{transition:translate .24s var(--sb-pop),scale .24s var(--sb-pop),color .2s}
+#sbDock .sb-tab.is-target svg{translate:0 -2px;scale:1.1;transform:none}
+#sbDock .sb-tab.is-target span{translate:0 1px}
+#sbDock .sb-runner:before{height:2px;width:30px;background:#f44050;box-shadow:0 0 10px #ff23374d}
+#sbDock.sb-over-tab .sb-strip .sb-runner{transform:translateX(var(--preview));opacity:1;transition:transform .13s var(--sb-ease-out)}
+#sbDock #sbHub.is-target .sb-hub-rim:before{background:linear-gradient(150deg,#fa4254,#a6061c);box-shadow:inset 0 0 0 2px #2c0308}
+#sbDock #sbHub.is-target .sb-hub-rim{scale:1.07;box-shadow:0 0 0 4px #09090a,0 0 25px #ec2a415e}
+#sbDock #sbHub .sb-hub-rim{transition:scale .24s var(--sb-pop),transform .34s var(--sb-ease-out),box-shadow .2s}
+#sbDock #sbHub.is-target .sb-hub-rim i{filter:brightness(4.3)}
+#sbDock #sbHub.is-target .sb-hub-name{color:#ff6372}
+#sbDock #sbHub.is-target .sb-hub-rim:after{border-top-color:white}
+#sbDock .sb-dial .sb-index-mark{transition:opacity .18s}
+#sbDock .sb-dial .sb-needle,#sbDock .sb-dial .sb-sector-rim{transform-origin:200px 200px;transform-box:view-box;opacity:0;transition:opacity .17s,transform .23s var(--sb-ease-out)}
+#sbDock.sb-over-slice .sb-index-mark{opacity:.25}
+#sbDock.sb-over-slice .sb-dial .sb-needle{opacity:1;transform:rotate(var(--needle,0deg))}
+#sbDock.sb-over-slice .sb-dial .sb-sector-rim{opacity:1;transform:rotate(var(--wedge,0deg))}
+#sbDock.is-tracking .sb-dial .sb-needle{transition:opacity .13s}
+#sbDock.is-tracking .sb-dial .sb-sector-rim{transition:opacity .1s,transform .116s ease-out}
+#sbDock #sbWheel .sb-slice:before{transition:background-color .14s,opacity .13s}
+#sbDock #sbWheel .sb-slice:is(:active,:hover,:focus-visible):not(.is-target):before{background-color:transparent}
+#sbDock #sbWheel .sb-slice:focus-visible:not(.is-target):before{background-color:#922030}
+#sbDock.is-tracking #sbWheel .sb-slice:not(.is-target):before{background:transparent}
+#sbDock #sbWheel .sb-slice.is-target:before{
+ background-color:#cf172e;background-image:radial-gradient(ellipse 50% 100% at 50% 100%,#60000a 25%,#a0061f 39%,#ef263d 74%,#fc3e4f 85%,#820618 88%,#4b0a11 98%);
+ transition-duration:55ms;
+}
+#sbDock #sbWheel .sb-slice.is-target{color:#fff}
+#sbDock #sbWheel .sb-slice.is-target svg{stroke:white;scale:1.16;translate:0 -2px}
+#sbDock .sb-slice svg{transition:scale .24s var(--sb-pop),translate .24s var(--sb-pop)}
+#sbDock #sbWheel .sb-slice span{transition:opacity .16s,transform .32s var(--sb-pop)}
+#sbDock.is-open:not(.is-dragging) #sbWheel .sb-slice span{transition-delay:calc(30ms + var(--delay))}
+#sbDock.is-open:not(.is-dragging) #sbWheel{transition:transform .38s cubic-bezier(.2,.84,.19,1.09),opacity .16s,visibility 0s}
+#sbDock:not(.is-open) #sbWheel .sb-slice span{transform:translate(-50%,-9%) scale(.79)}
+#sbDock.is-open.is-dragging #sbWheel,#sbDock.is-open.is-dragging #sbWheel .sb-slice span{transition:none}
+#sbDock .sb-strip button:focus-visible{outline:2px solid #ff5668!important;border-radius:12px}
+@media(prefers-reduced-motion:reduce){
+ #sbDock .sb-dial .sb-needle,#sbDock .sb-dial .sb-sector-rim{display:none}
+ #sbDock .sb-slice.is-target svg,#sbDock .sb-tab.is-target svg,#sbDock .sb-tab.is-target span,#sbDock #sbHub.is-target .sb-hub-rim{scale:none!important;translate:none!important}
+ #sbDock button:before,#sbDock button:after,#sbDock .sb-hub-rim:after{transition:none!important}
+}
+/* Movement follows the page order, service filmstrip and price controls. */
+@view-transition{navigation:auto}
+@keyframes sbOut{to{translate:var(--sb-exit,-12px) 0;opacity:.41}}
+@keyframes sbIn{from{translate:var(--sb-arrive,23px) 0;opacity:.38}to{translate:0 0;opacity:1}}
+@keyframes sbPageAcross{from{translate:1.8% 0;opacity:.18}}
+@keyframes sbPageFade{to{opacity:0}}
+@keyframes sbLift{from{opacity:.3;translate:0 15px}}
+@keyframes sbSnap{0%{scale:.92}63%{scale:1.056}100%{scale:1}}
+@keyframes sbMapHalo{0%,25%{opacity:.65;scale:.7}85%,100%{opacity:0;scale:1.8}}
+@keyframes sbRotor{from{rotate:-3deg}to{rotate:38deg}}
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-old(root){animation:sbPageFade .15s ease-out both}
+ ::view-transition-new(root){animation:sbPageAcross .27s cubic-bezier(.2,.75,.22,1) both}
+ #sbPublicMain .page.active.sb-page-leaving{animation:sbOut 80ms ease-in both!important}
+ #sbPublicMain .page.active.sb-page-entering{animation:sbIn .16s cubic-bezier(.22,.76,.25,1) both!important}
+ #driveHeader .sb-brand,#driveHeader .mast-quote,.sb-social-row a,.sb-service-actions a,.sb-service-next-grid a,.sb-service-faq summary,.sbq-option,.sbq-btn,.price-options button,
+ #sbPublicMain :is(.sb-section-links button,.drive-primary,.drive-outline,.product-card,.sb-project-tile,.sb-service-directory-card,.process-box,.home-choice,.photo,.ba-card,.size-option,.all-services,.service-controls button),
+ .sb-service-card,.sb-headlight-video-card,.sb-headlight-before-after{
+  transition:translate .28s ease-out,scale .25s cubic-bezier(.17,.78,.2,1.2),color .18s,border-color .22s,box-shadow .23s,background-color .2s,transform .27s ease-out
+ }
+ #driveHeader :is(.sb-brand,.mast-quote):active,.sb-service-shell :is(a,summary):active,.sbq-option:active,.sbq-btn:active,
+ #sbPublicMain :is(.drive-primary,.drive-outline,.service-controls button,.price-options button,.all-services,.size-option,.sb-social-row a,.process-box,.product-card,.sb-project-tile,.home-choice,.sb-service-directory-card):active{
+  scale:.965;transition-duration:75ms
+ }
+ #home #drive-services button{transition:scale .3s ease-out,border-color .28s,box-shadow .28s}
+ #home #drive-services button:active{scale:.98;transition-duration:90ms}
+ #home .sb-tile-no,#home .tile-title,#home button .sb-ico,.sb-service-card-arrow,.sb-service-index{transition:translate .34s cubic-bezier(.17,.85,.21,1.2),color .25s,scale .25s}
+ #home #drive-services button:before,#sbPublicMain :is(.photo,.sb-project-tile,.product-visual,.home-choice,.sb-service-directory-card) img,.sb-headlight-before-after img{
+  transition:scale .58s cubic-bezier(.21,.72,.23,1),transform .58s cubic-bezier(.21,.72,.23,1),filter .38s
+ }
+ #home #drive-services button.sb-on-film .sb-tile-no{color:#fff;translate:2px 0}
+ #home #drive-services button.sb-on-film .sb-ico{translate:1px -2px}
+ #home #drive-services button.sb-on-film:before{scale:1.04}
+ #home #drive-services button.sb-on-film{border-color:#ffffff6b}
+ #home .service-controls button:active svg{translate:3px 0}
+ #home .service-controls .drive-previous:active svg{translate:-3px 0}
+ #pricing .price-options button[aria-pressed=true],#booking .sbw-steps li[aria-current=step],#pricing .process-box[aria-pressed=true]{animation:sbSnap .31s ease-out}
+ #sbPublicMain #booking .sbw-panel:not([hidden]),#sbpModal.open .sbp-modal-copy,.product-modal.open .product-modal-copy,.sb-service-faq details[open] p{animation:sbLift .35s cubic-bezier(.2,.74,.15,1) backwards}
+ #booking .sbw-track i,#sbQuoteContent .sbq-progress i{transition:width .36s cubic-bezier(.2,.79,.17,1)}
+ #sbQuoteContent .sbq-option:is(:active,:focus-visible),#sbPublicMain .size-option:active{border-color:#f23e54;box-shadow:inset 3px 0 #dc263d}
+ #sbQuoteOverlay .sbq-input,#sbPublicMain :is(textarea,input:not([type=range]),select){transition:border-color .23s,box-shadow .23s,background-color .23s}
+ #sbQuoteOverlay .sbq-input:focus,#sbPublicMain :is(textarea,input:not([type=range],[type=checkbox],[type=radio]),select):focus{border-color:#da3c4c;box-shadow:0 0 0 3px #f02f471f}
+ :is(#pricing,[data-sb-condition-preview]) input[type=range]::-webkit-slider-thumb{transition:scale .28s cubic-bezier(.17,.8,.24,1.35),box-shadow .22s}
+ :is(#pricing,[data-sb-condition-preview]) input[type=range]:active::-webkit-slider-thumb{scale:1.15;box-shadow:0 0 0 6px #ed213638}
+ :is(#pricing,[data-sb-condition-preview]) input[type=range]:active::-moz-range-thumb{scale:1.15;box-shadow:0 0 0 6px #ed213638}
+ .sb-map-inner .sb-coverage-svg circle[r="11"]{transform-box:fill-box;transform-origin:center;animation:sbMapHalo 2.65s ease-out infinite}
+ .sb-map-inner .sb-coverage-svg g:nth-child(even) circle[r="11"]{animation-delay:-1.2s}
+ .sb-service-faq details[open] summary{color:#ff5364}
+ .sb-service-faq details[open] summary~*{animation:sbLift .26s ease-out}
+ @supports(animation-timeline:view()){
+   #home #sbDrive{view-timeline-name:--sb-engine}
+   #home #sbDrive .sb-ring{animation:sbRotor linear both;animation-timeline:--sb-engine;animation-range:exit 0% exit 100%}
+ }
+ @media(hover:hover) and (pointer:fine){
+   .sb-service-shell :is(.sb-service-card,.sb-headlight-video-card,.sb-service-next-grid a):hover,
+   #sbPublicMain :is(.product-card,.sb-service-directory-card,.sb-project-tile,.home-choice,.ba-card):hover{translate:0 -4px;border-color:#e54859;box-shadow:0 10px 25px #0004}
+   #home #drive-services button:hover:before,#sbPublicMain :is(.photo,.sb-project-tile,.product-visual,.home-choice,.sb-service-directory-card):hover img,.sb-headlight-before-after:hover img{scale:1.045}
+   #home #drive-services button:hover .tile-title{translate:0 -4px}
+   #home #drive-services button:hover .sb-ico,.sb-service-directory-card:hover .sb-service-card-arrow,#home .drive-outline:hover .sb-ico{translate:3px -3px}
+   #home :is(.drive-primary,.all-services):hover .sb-ico{translate:4px 0}
+   #home .sb-social-row a:hover,#driveHeader .sb-brand:hover{translate:0 -2px;scale:1.08}
+   .sb-service-card:hover .sb-service-index,.sb-service-faq summary:hover{color:#fc5060}
+   .sbq-option:hover{translate:0 -2px}
+ }
+}
+#home .sb-film-track{position:relative;height:2px;margin:12px 0 0;pointer-events:none;background:#ffffff26;border-radius:2px;overflow:hidden}
+#home .sb-film-track[hidden]{display:none}
+#home .sb-film-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#af1024,#ff4557);transform:translateX(var(--sb-distance,0%))}
+@media(prefers-reduced-motion:reduce){
+ ::view-transition-old(root),::view-transition-new(root){animation:none!important}
+ #sbPublicMain .page,#sbPublicMain .sb-scroll-reveal,.sb-service-shell *,.sb-service-shell *:before,.sb-service-shell *:after,#sbQuoteOverlay *{animation:none!important;transition:none!important}
+}
+/* Only navigation buttons participate. Form controls retain native gestures. */
+:is(#navigation,.price-links,.sb-section-links,#mobileAdminNav,#choices,.admin-tabs) button{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+#mobileAdminNav button{touch-action:none}
+#driveHeader #navigation button.nav-link.sb-finger{color:#ff5262!important}
+#driveHeader #navigation button.nav-link.sb-finger:after{background-color:#eb3346;transform:scaleX(1)}
+#driveHeader #navigation button.nav-link.sb-finger{box-shadow:inset 0 -2px #ef374a!important}
+html body :is(#pricing .price-links,#sbPublicMain .sb-section-links,#choices) button.sb-finger,
+html body #editor .admin-tabs button.admin-tab.sb-finger,
+html body nav#mobileAdminNav button.sb-finger{
+ background:linear-gradient(125deg,#dd2339,#ae1126)!important;border-color:#ff4f5c!important;color:white!important;
+ box-shadow:inset 0 1px #ffffff20,0 3px 14px #a40b2229!important;
+}
+html body #mobileAdminNav button.sb-finger img{filter:grayscale(1) brightness(4)!important}
+@media(prefers-reduced-motion:no-preference){
+ :is(#navigation,.price-links,.sb-section-links,#mobileAdminNav,#choices,.admin-tabs) button{transition:color .16s,scale .18s,translate .18s,box-shadow .16s,border-color .18s!important}
+ :is(#navigation,.price-links,.sb-section-links,#mobileAdminNav,#choices,.admin-tabs) button.sb-finger{scale:1.04;translate:0 -1px}
+}
+
+</style>
 </head>
 <body class="intro-revealing">
 <button class="sb-v43-skip" onclick="document.getElementById('sbPublicMain')?.focus({preventScroll:true});document.getElementById('sbPublicMain')?.scrollIntoView({block:'start'});" type="button">Skip to main content</button>
@@ -2988,6 +3130,13 @@ window.addEventListener('resize',()=>{if(session.classList.contains('show'))resi
       navBusy=true;
       try{
         if(current&&!reduce){
+          const group=id=>id==='photography'||id.startsWith('detail-')?'detailing':id;
+          const order=['home','pricing','about','reviews','booking','areas','shop','detailing','contact'];
+          const direction=order.indexOf(group(pageName)) - order.indexOf(group(current.id));
+          const sign=direction?Math.sign(direction):(addToHistory?1:-1);
+          const incoming=sign*Math.min(31,innerWidth*.061);
+          current.style.setProperty('--sb-exit',(-incoming*.54)+'px');
+          target.style.setProperty('--sb-arrive',incoming+'px');
           current.classList.add('sb-page-leaving');
           await wait(80);
           current.classList.remove('sb-page-leaving');
@@ -3756,7 +3905,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     <path d="M2 200a198 198 0 0 1 396 0M134 200a66 66 0 0 1 132 0" stroke="#ffffff59"/>
     <path d="M26 200a174 174 0 0 1 348 0M144.99 160.03L60.04 98.31M178.99 135.33L146.54 35.47M221.01 135.33L253.46 35.47M255.01 160.03L339.96 98.31" stroke="#ffffff25"/>
     <path d="M22.00 200.00L10.00 200.00M15.25 190.32L10.26 190.06M16.01 180.66L11.04 180.14M17.28 171.06L12.34 170.28M19.04 161.54L14.15 160.50M21.30 152.12L16.47 150.82M30.71 144.99L19.30 141.29M27.29 133.70L22.62 131.91M30.99 124.75L26.43 122.72M35.16 116.01L30.71 113.74M39.79 107.50L35.46 105.00M44.85 99.24L40.65 96.52M55.99 95.37L46.29 88.32M56.23 83.58L52.34 80.43M62.52 76.21L58.80 72.87M69.19 69.19L65.65 65.65M76.21 62.52L72.87 58.80M83.58 56.23L80.43 52.34M95.37 55.99L88.32 46.29M99.24 44.85L96.52 40.65M107.50 39.79L105.00 35.46M116.01 35.16L113.74 30.71M124.75 30.99L122.72 26.43M133.70 27.29L131.91 22.62M144.99 30.71L141.29 19.30M152.12 21.30L150.82 16.47M161.54 19.04L160.50 14.15M171.06 17.28L170.28 12.34M180.66 16.01L180.14 11.04M190.32 15.25L190.06 10.26M200.00 22.00L200.00 10.00M209.68 15.25L209.94 10.26M219.34 16.01L219.86 11.04M228.94 17.28L229.72 12.34M238.46 19.04L239.50 14.15M247.88 21.30L249.18 16.47M255.01 30.71L258.71 19.30M266.30 27.29L268.09 22.62M275.25 30.99L277.28 26.43M283.99 35.16L286.26 30.71M292.50 39.79L295.00 35.46M300.76 44.85L303.48 40.65M304.63 55.99L311.68 46.29M316.42 56.23L319.57 52.34M323.79 62.52L327.13 58.80M330.81 69.19L334.35 65.65M337.48 76.21L341.20 72.87M343.77 83.58L347.66 80.43M344.01 95.37L353.71 88.32M355.15 99.24L359.35 96.52M360.21 107.50L364.54 105.00M364.84 116.01L369.29 113.74M369.01 124.75L373.57 122.72M372.71 133.70L377.38 131.91M369.29 144.99L380.70 141.29M378.70 152.12L383.53 150.82M380.96 161.54L385.85 160.50M382.72 171.06L387.66 170.28M383.99 180.66L388.96 180.14M384.75 190.32L389.74 190.06M378.00 200.00L390.00 200.00" stroke="#ffffff66" stroke-width="1.1"/>
-    <path d="M200 21V8" stroke="#eb4451" stroke-width="3"/>
+    <path class="sb-index-mark" d="M200 21V8" stroke="#eb4451" stroke-width="3"/>
+    <path class="sb-sector-rim" d="M141 12.02A197 197 0 0 1 259 12.02" stroke="#ff5362" stroke-width="3.4"/>
+    <g class="sb-needle">
+      <path d="M193.8 143.9 200 131 206.2 143.9Z" fill="#ff485a" stroke="none"/>
+      <path d="M200 148V181" stroke="#ff4658" stroke-width="3"/>
+    </g>
     </svg>
 <button type="button" class="sb-slice" data-go="about" style="--sector:polygon(0.000% 100.000%,0.274% 89.547%,1.093% 79.209%,2.447% 69.098%,4.323% 59.326%,6.699% 50.000%,9.549% 41.221%,36.449% 80.309%,35.494% 83.250%,34.698% 86.374%,34.070% 89.648%,33.616% 93.035%,33.342% 96.498%,33.250% 100.000%);--sx:20.755%;--sy:80.995%;--delay:64ms"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.4" r="4.1"/><path d="M3.9 20.8c0-4.4 3.9-6.7 8.1-6.7s8.1 2.3 8.1 6.7"/></svg>About</span></button>
 <button type="button" class="sb-slice" data-go="reviews" style="--sector:polygon(9.549% 41.221%,12.843% 33.087%,16.543% 25.686%,20.611% 19.098%,25.000% 13.397%,29.663% 8.645%,34.549% 4.894%,44.824% 68.140%,43.187% 69.396%,41.625% 70.988%,40.155% 72.898%,38.792% 75.105%,37.552% 77.584%,36.449% 80.309%);--sx:31.779%;--sy:49.841%;--delay:32ms"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.1 3.1 6.1 6.8 1-4.9 4.9 1.1 6.8-6.1-3.2-6.1 3.2L7 14.1 2.1 9.2l6.8-1z"/></svg>Reviews</span></button>
@@ -3965,6 +4119,7 @@ all('[data-drive-service]').forEach(btn=>btn.addEventListener('click',()=>servic
     if(!current||current===page)return;
     page=current;
     if(opened) setOpen(false);
+    paint(null);
     let active=current;
     if(current==='photography'||current.startsWith('detail-')) active='detailing';
     if(current==='bookingThanks')active='booking';
@@ -3980,18 +4135,11 @@ all('[data-drive-service]').forEach(btn=>btn.addEventListener('click',()=>servic
   }
   const observed=new MutationObserver(markCurrent);
   pages.forEach(el=>observed.observe(el,{attributes:true,attributeFilter:['class']}));
-  markCurrent();
   if(hero&&'IntersectionObserver' in window){
     const mast=new IntersectionObserver(entries=>{
       header.classList.toggle('sb-over-crest',entries[0].isIntersecting);
     },{rootMargin:'-'+header.offsetHeight+'px 0px 0px 0px',threshold:.06});
     mast.observe(hero);
-  }
-  function hover(item){
-    if(item===highlight)return;
-    highlight?.classList.remove('is-target');
-    highlight=item;
-    item?.classList.add('is-target');
   }
   function setOpen(next,keyboard=false){
     if(opened===next)return;
@@ -4003,7 +4151,7 @@ all('[data-drive-service]').forEach(btn=>btn.addEventListener('click',()=>servic
     hub.setAttribute('aria-expanded',String(next));
     hub.setAttribute('aria-label',next?'Close menu':'Open menu');
     name.textContent=next?'Close':'Menu';
-    hover(null);
+    paint(null);
     if(next){
       if('CloseWatcher' in window){
         try{
@@ -4058,46 +4206,278 @@ all('[data-drive-service]').forEach(btn=>btn.addEventListener('click',()=>servic
     if(e.key==='ArrowDown')j=-1;
     if(j!==undefined){e.preventDefault();(shortcuts[j]||hub).focus({preventScroll:true})}
   });
-  // One continuous thumb gesture from the badge to a segment, or tap twice.
-  hub.addEventListener('pointerdown',e=>{
+  // Hit-test the current pointer, even when touch capture still belongs to the
+  // first button. Use the dial geometry for fast swipes across segment seams.
+  const controls=[...strip.querySelectorAll('button')];
+  const dial=wheel.querySelector('.sb-dial');
+  const indices=new Map(shortcuts.map((el,i)=>[el,i]));
+  function paint(item,angle){
+    if(item!==highlight){
+      highlight?.classList.remove('is-target');
+      highlight=item;
+      item?.classList.add('is-target');
+      const tab=controls.indexOf(item);
+      dock.classList.toggle('sb-over-tab',tab>=0);
+      dock.classList.toggle('sb-over-slice',indices.has(item));
+      if(tab>=0)strip.style.setProperty('--preview',tab*100+'%');
+      if(indices.has(item))dial.style.setProperty('--wedge',(indices.get(item)-2)*36+'deg');
+    }
+    if(indices.has(item)){
+      const pointer=angle??(indices.get(item)-2)*36;
+      dial.style.setProperty('--needle',pointer.toFixed(1)+'deg');
+    }
+  }
+  function fromPoint(e){
+    const x=e.clientX,y=e.clientY;
+    if(opened){
+      const r=wheel.getBoundingClientRect();
+      const dx=x-r.left-r.width/2, dy=r.bottom-y;
+      const radius=Math.hypot(dx,dy)/r.height;
+      if(dy>=0&&radius<1.035&&radius>.318){
+        const angle=Math.atan2(dx,dy)*180/Math.PI;
+        const index=Math.max(0,Math.min(4,Math.floor((angle+90)/36)));
+        paint(shortcuts[index],angle);
+        return shortcuts[index];
+      }
+    }
+    const hit=document.elementFromPoint(x,y)?.closest('#sbHub,.sb-tab');
+    paint(hit||null);
+    return hit;
+  }
+  function endPreview(){
+    drag=null;
+    dock.classList.remove('is-tracking','is-dragging');
+    paint(null);
+  }
+  function cancelDrag(){
+    const newlyOpen=drag?.openedByDrag;
+    endPreview();
+    if(newlyOpen)setOpen(false);
+  }
+  dock.addEventListener('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0)return;
     ignoreNextClick=false;
-    drag={x:e.clientX,y:e.clientY,id:e.pointerId,started:false};
-    try{hub.setPointerCapture(e.pointerId)}catch{}
+    const first=e.target.closest('button');
+    if(!first)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,first,started:false,openedByDrag:false};
+    dock.classList.add('is-tracking');
+    paint(first);
+    // Capture on the original button so a stationary tap remains a normal click.
+    try{first.setPointerCapture(e.pointerId)}catch{}
   });
-  const targetAt=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('#sbWheel [data-go]');
-  hub.addEventListener('pointermove',e=>{
-    if(!drag||drag.id!==e.pointerId)return;
-    if(!drag.started){
-      if(drag.y-e.clientY<10)return;
-      drag.started=true;
+  dock.addEventListener('pointermove',e=>{
+    if(!drag){
+      if(e.pointerType==='mouse'&&!e.buttons)fromPoint(e);
+      return;
+    }
+    if(drag.id!==e.pointerId)return;
+    if(!drag.started&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<7)return;
+    drag.started=true;
+    if(!opened&&((drag.first===hub&&drag.y-e.clientY>10)||e.clientY<strip.getBoundingClientRect().top-12)){
+      drag.openedByDrag=true;
       dock.classList.add('is-dragging');
       setOpen(true);
     }
-    hover(targetAt(e));
+    fromPoint(e);
   });
-  hub.addEventListener('pointerup',e=>{
+  dock.addEventListener('pointerup',e=>{
     if(!drag||drag.id!==e.pointerId)return;
-    const started=drag.started;
-    drag=null;
-    if(!started)return;
-    const choice=targetAt(e);
+    const {started,first,openedByDrag}=drag;
+    const choice=started?fromPoint(e):first;
+    endPreview();
+    // The native click handles a tap, including a small amount of finger drift.
+    if(!started||(!openedByDrag&&choice===first))return;
     ignoreNextClick=true;
-    setTimeout(()=>{ignoreNextClick=false},420);
-    dock.classList.remove('is-dragging');
-    hover(null);
-    if(choice)go(choice.dataset.go);
-    else if(e.clientY>wheel.getBoundingClientRect().bottom+4)setOpen(false);
+    if(choice===hub)setOpen(!opened);
+    else if(choice?.dataset.go)go(choice.dataset.go);
+    else if(openedByDrag)setOpen(false);
   });
-  hub.addEventListener('lostpointercapture',()=>{
-    if(drag?.started)setOpen(false);
-    drag=null;
-  });
-  hub.addEventListener('contextmenu',e=>e.preventDefault());
-  addEventListener('pagehide',()=>setOpen(false));
-  addEventListener('popstate',()=>setOpen(false),true);
+  dock.addEventListener('pointercancel',cancelDrag);
+  dock.addEventListener('lostpointercapture',e=>{if(drag?.id===e.pointerId)cancelDrag()});
+  dock.addEventListener('pointerleave',()=>{if(!drag)paint(null)});
+  dock.addEventListener('focusin',e=>{if(!drag&&e.target.matches('button:focus-visible'))paint(e.target)});
+  dock.addEventListener('focusout',()=>{if(!drag)paint(null)});
+  dock.addEventListener('contextmenu',e=>{if(e.target.closest('button'))e.preventDefault()});
+  addEventListener('blur',cancelDrag);
+  addEventListener('pagehide',()=>{endPreview();setOpen(false)});
+  addEventListener('popstate',()=>{endPreview();setOpen(false)},true);
   addEventListener('pageshow',markCurrent);
+  markCurrent();
 })();
+</script>
+
+<script id="sb-live-motion">
+/* Sliding over navigation should preview a destination. Only release selects it. */
+(()=>{
+  const groups=document.querySelectorAll('#navigation,.price-links,.sb-section-links,#mobileAdminNav,#choices,.admin-tabs');
+  for(const row of groups){
+    const fixed=row.id==='mobileAdminNav';
+    const item=node=>{
+      const el=node?.closest('button');
+      return el&&row.contains(el)&&!el.disabled?el:null;
+    };
+    let over=null,held=null,skip=false;
+    function mark(el){
+      if(el===over)return;
+      over?.classList.remove('sb-finger');
+      over=el;
+      over?.classList.add('sb-finger');
+    }
+    const hit=e=>item(document.elementFromPoint(e.clientX,e.clientY));
+    function reset(){held=null;mark(null)}
+    row.addEventListener('pointerdown',e=>{
+      if(!e.isPrimary||e.button!==0)return;
+      skip=false;
+      const first=item(e.target);
+      if(!first)return;
+      held={first,x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};
+      mark(first);
+      try{first.setPointerCapture(e.pointerId)}catch{}
+    });
+    row.addEventListener('pointermove',e=>{
+      if(!held){
+        if(e.pointerType==='mouse'&&!e.buttons)mark(item(e.target));
+        return;
+      }
+      if(held.id!==e.pointerId)return;
+      if(Math.hypot(e.clientX-held.x,e.clientY-held.y)<8&&!held.moved)return;
+      held.moved=true;
+      mark(hit(e));
+    });
+    row.addEventListener('pointerup',e=>{
+      if(!held||held.id!==e.pointerId)return;
+      const {moved,first}=held;
+      const dest=moved?hit(e):first;
+      reset();
+      if(!moved||dest===first)return;
+      skip=true;
+      if(dest)dest.click();
+    });
+    row.addEventListener('click',e=>{
+      if(skip&&e.detail){skip=false;e.preventDefault();e.stopImmediatePropagation()}
+    },true);
+    row.addEventListener('pointerleave',()=>{if(!held)mark(null)});
+    row.addEventListener('pointercancel',reset);
+    row.addEventListener('lostpointercapture',e=>{if(e.pointerId===held?.id)reset()});
+    if(fixed)row.addEventListener('contextmenu',e=>e.preventDefault());
+    addEventListener('blur',reset);
+    addEventListener('pagehide',reset);
+  }
+})();
+(()=>{
+  if(document.documentElement.hasAttribute('data-stancebound-route'))return;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const one=(selector,root=document)=>root.querySelector(selector);
+  const many=(selector,root=document)=>[...root.querySelectorAll(selector)];
+  const last=new WeakMap();
+  function play(el,frames,ms=360,delay=0){
+    if(!el||!el.animate||reduced.matches||document.hidden)return;
+    last.get(el)?.cancel();
+    last.set(el,el.animate(frames,{duration:ms,delay,easing:'cubic-bezier(.18,.79,.21,1)',fill:'backwards'}));
+  }
+  function arrive(el,index=0,dx=0){
+    play(el,[{opacity:.23,translate:dx+'px '+(dx?0:16)+'px'},{opacity:1,translate:'0 0'}],365,Math.min(index,5)*43);
+  }
+
+  // Tie the red progress line and the image emphasis to the native snap positions.
+  const rail=one('#drive-services');
+  if(rail){
+    const tiles=many('[data-drive-service]',rail);
+    const track=document.createElement('div');
+    track.className='sb-film-track';track.setAttribute('aria-hidden','true');
+    track.hidden=true;
+    const bar=track.appendChild(document.createElement('i'));
+    rail.after(track);
+    let raf,stops=[],active=-1;
+    function frame(){
+      raf=0;
+      if(track.hidden)return;
+      const left=Math.max(0,Math.min(rail.scrollLeft,stops[stops.length-1]));
+      let n=0;
+      while(n<stops.length-2&&left>stops[n+1])n++;
+      const pos=n+(left-stops[n])/Math.max(1,stops[n+1]-stops[n]);
+      bar.style.setProperty('--sb-distance',(100*pos).toFixed(2)+'%');
+      const which=Math.round(pos);
+      if(active===which)return;
+      active=which;
+      tiles.forEach((tile,i)=>tile.classList.toggle('sb-on-film',i===active));
+    }
+    function measure(){
+      const max=rail.scrollWidth-rail.clientWidth;
+      track.hidden=max<=2||tiles.length<2;
+      if(track.hidden){
+        for(const tile of tiles)tile.classList.remove('sb-on-film');
+        active=-1;return;
+      }
+      bar.style.width=100/tiles.length+'%';
+      stops=tiles.map((t,i)=>i===tiles.length-1?max:Math.min(max,t.offsetLeft-tiles[0].offsetLeft));
+      frame();
+    }
+    rail.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(frame)},{passive:true});
+    if('ResizeObserver' in window)new ResizeObserver(measure).observe(rail);
+    else addEventListener('resize',measure);
+    measure();
+  }
+
+  // Leave content visible by default, animating visible groups once per visit.
+  if('IntersectionObserver' in window&&!reduced.matches){
+    const enter=new IntersectionObserver(batch=>{
+      let i=0;
+      for(const {target,isIntersecting} of batch){
+        if(!isIntersecting)continue;
+        enter.unobserve(target);
+        arrive(target,i++);
+      }
+    },{rootMargin:'0px 0px -2% 0px'});
+    many('.sb-service-hero :is(.hero-logo,.tagline,.sb-service-eyebrow,h1,.sb-service-lead,.sb-service-actions),.sb-service-section>h2,.sb-service-card,.sb-service-faq details,.sb-service-next-grid a,.sb-map-inner,.sb-headlight-video-card,.sb-headlight-before-after,.sb-service-contact,.service-line [data-drive-service],.home-choice-content,.sb-project-tile-copy,#pricing .price-story>h2,#pricing .price-art,.product-card .product-info,.sb-service-card-caption,.swipe-gallery .photo img,.ba-card,.sb-reviews-intro>h1,.sb-chat-socials a').forEach(el=>enter.observe(el));
+  }
+
+  const quote=one('#sbQuoteContent');
+  if(quote){
+    let previous=0;
+    const repaint=()=>{
+      const bar=one('.sbq-progress i',quote);
+      const fraction=bar?parseFloat(bar.style.width)||0:0;
+      if(fraction===previous)return;
+      const dx=fraction<previous?-17:17;
+      if(bar&&fraction)play(bar,[{width:previous+'%'},{width:fraction+'%'}],430);
+      previous=fraction;
+      many('.sbq-title,.sbq-option,.sbq-summary,.sbq-actions',quote).forEach((el,i)=>arrive(el,i,dx));
+    };
+    new MutationObserver(repaint).observe(quote,{childList:true});
+    repaint();
+  }
+  const cinema=one('#sbpCinemaFrame');
+  if(cinema)new MutationObserver(()=>{
+    many('#sbpCinemaTitle,#sbpCinemaText,#sbpCinemaFacts').forEach((el,i)=>arrive(el,i,18));
+    play(one('#sbpCinemaImage'),[{scale:1.055},{scale:1}],670);
+  }).observe(cinema,{attributes:true,attributeFilter:['data-mode']});
+
+  for(const preview of many('[data-sb-condition-preview]')){
+    const range=one('input[type=range]',preview);
+    if(!range)continue;
+    let before=+range.value;
+    range.addEventListener('input',()=>{
+      const after=+range.value;
+      if(before===after)return;
+      const offset=Math.sign(after-before)*10;
+      before=after;
+      play(one('.sbcp-state',preview),[{translate:'0 '+offset+'px',opacity:.35},{translate:'0 0',opacity:1}],250);
+      if(!preview.classList.contains('sbcp-integrated'))play(one('.sbcp-results output',preview),[{scale:.9},{scale:1.08},{scale:1}],300);
+    });
+  }
+  const calendar=one('#calendarGrid');
+  if(calendar){
+    let month=one('#calendarMonth')?.textContent;
+    new MutationObserver(()=>{
+      const next=one('#calendarMonth')?.textContent;
+      if(!next||next===month)return;
+      month=next;
+      arrive(calendar);
+    }).observe(calendar,{childList:true});
+  }
+})();
+
 </script>
 </body>
 </html>
