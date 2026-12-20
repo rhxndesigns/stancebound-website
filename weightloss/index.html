@@ -32,7 +32,27 @@ label{display:block;font-size:13px;color:#c9d0d9;margin-top:12px}
 .scan-result strong{display:block;font-size:16px}.scan-result small{display:block;color:#cbd5e1;margin-top:5px}
 footer{font-size:12px;color:#a3adba;line-height:1.6;margin-top:28px}
 @media(max-width:450px){.card{padding:15px}.metric strong{font-size:19px}.inline{gap:8px}}
-</style></head><body><main>
+</style>
+<style id="sb-touch-motion">
+@keyframes sbDiaryIn{from{translate:0 12px;opacity:.45}}
+@keyframes sbDiaryTab{from{scale:.95}65%{scale:1.035}to{scale:1}}
+@keyframes sbDiaryFill{from{scale:0 1}}
+@media(prefers-reduced-motion:no-preference){
+ :is(#dashboard,#food,#weight,#history):not(.hidden)>.card,.scan-area:not(.hidden),.scan-result:not(.hidden){animation:sbDiaryIn .3s cubic-bezier(.18,.74,.2,1) backwards}
+ :is(#dashboard,#food,#weight,#history):not(.hidden)>.card:nth-of-type(2){animation-delay:.055s}
+ #metrics .metric{animation:sbDiaryIn .31s ease-out backwards}
+ #metrics .metric:nth-child(2){animation-delay:.04s}
+ #metrics .metric:nth-child(3){animation-delay:.08s}
+ #metrics .metric:nth-child(4){animation-delay:.12s}
+ .bar .fill{transform-origin:left center;animation:sbDiaryFill .55s ease-out backwards}
+ nav button[data-tab].active{animation:sbDiaryTab .27s ease-out}
+ button,.metric,.entry,input{transition:scale .21s,translate .22s,box-shadow .2s,border-color .18s,background-color .19s,color .18s}
+ button:enabled:active{scale:.96}
+ @media(hover:hover){.metric:hover,.scan-launch:hover{translate:0 -2px}}
+}
+
+</style>
+</head><body><main>
 <header><div><div class="brand">STANCEBOUND / PRIVATE</div><h1>Keto Tracker</h1><div class="muted">126 kg → 82.6 kg · 20 g daily carbs</div></div><a href="/admin/" style="color:#fda4af;text-decoration:none;font-size:13px">← Admin</a></header>
 <div class="card" id="privacyBanner"><strong>Local prototype</strong><p class="muted">Your entries are saved in this browser only. This page is not yet protected by your STANCEBOUND admin login. Do not publish it as a private app until server-side access control is added.</p></div>
 <nav><button class="active" data-tab="dashboard">Dashboard</button><button data-tab="food">Scan / Add food</button><button data-tab="weight">Weight</button><button data-tab="history">History</button></nav>
