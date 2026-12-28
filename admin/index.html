@@ -2213,7 +2213,7 @@ if(!data?.success)throw new Error(data?.error||'Booking saved, but the confirmat
       </div>
 <div class="finance-split">
         <div class="finance-mini"><span>CASH</span><strong id="financeCash">£0.00</strong></div>
-        <div class="finance-mini"><span>STRIPE / DIGITAL</span><strong id="financeStripe">£0.00</strong></div>
+        <div class="finance-mini"><span>STRIPE / CARD</span><strong id="financeStripe">£0.00</strong></div><div class="finance-mini"><span>BANK TRANSFER</span><strong id="financeBank">£0.00</strong></div><div class="finance-mini"><span>OTHER</span><strong id="financeOther">£0.00</strong></div>
       </div>
       <div class="finance-toolbar"><button type="button" id="financeAddExpense">+ ADD SPENDING</button><button type="button" class="secondary" id="financeRefresh">REFRESH</button></div>
       <div class="finance-expense-form" id="financeExpenseForm" hidden>
@@ -2898,28 +2898,40 @@ function moneyValue(v){
 }
 
 let bookingPaymentStatus=new Map();
-
+const sbPayMoney=v=>'£'+Number(v||0).toFixed(2);
+const sbPayMethod=m=>({cash:'Cash',bank_transfer:'Bank transfer',stripe:'Stripe / card',other:'Other'}[m]||'Other');
+function sbSummarizePayments(rows,quote){
+  const paid=Math.round(rows.reduce((n,r)=>n+(r.transaction_type==='income'?Number(r.amount):r.transaction_type==='refund'?-Number(r.amount):0),0)*100)/100;
+  const known=quote!==null&&quote!==undefined&&quote!=='';
+  const remaining=known?Math.round((Number(quote)-paid)*100)/100:null;
+  const methods=[...new Set(rows.filter(r=>r.transaction_type==='income').map(r=>r.payment_method))];
+  return {rows,paid,remaining,status:known&&remaining<0?'overpaid':known&&remaining===0&&paid>0?'paid':paid>0?'partial':'unpaid',payment_method:methods.length>1?'mixed':methods[0]||null};
+}
 async function loadBookingPaymentStatus(){
-  bookingPaymentStatus.clear();
   try{
-    const {data,error}=await supabase.from('payment_requests')
-      .select('id,enquiry_id,status,payment_method,amount,paid_at,created_at')
-      .order('created_at',{ascending:false});
-    if(error)throw error;
-    (data||[]).forEach(p=>{
-      const key=String(p.enquiry_id||'');
-      if(!key)return;
-      const existing=bookingPaymentStatus.get(key);
-      if(!existing || (p.status==='paid' && existing.status!=='paid')) bookingPaymentStatus.set(key,p);
-    });
-  }catch(e){console.warn('Payment status could not be loaded',e)}
+    let rows=[],page=0;
+    while(true){
+      const {data,error}=await supabase.from('finance_transactions').select('id,enquiry_id,transaction_type,payment_method,amount,description,transaction_date,payment_request_id,stripe_payment_intent_id').eq('currency','gbp').not('enquiry_id','is',null).order('id').range(page*500,page*500+499);
+      if(error)throw error;rows.push(...(data||[]));if((data||[]).length<500)break;page++;
+    }
+    const grouped=new Map();
+    for(const row of rows){const k=String(row.enquiry_id);if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(row);}
+    bookingPaymentStatus=new Map((window.cachedEnquiries||[]).map(r=>[String(r.id),sbSummarizePayments(grouped.get(String(r.id))||[],r.quoted_price)]));
+  }catch(e){bookingPaymentStatus.clear();console.warn('Payment status could not be loaded',e)}
 }
 function sbPaymentFor(enquiryId){return bookingPaymentStatus.get(String(enquiryId))||null}
+function sbPaymentLabel(enquiryId){
+  const p=sbPaymentFor(enquiryId);
+  if(!p)return 'PAYMENT STATUS UNAVAILABLE';
+  if(p.status==='overpaid')return 'CHECK RECORDS · '+sbPayMoney(p.paid)+' recorded';
+  if(p.status==='paid')return 'PAID · '+(p.payment_method==='mixed'?'Mixed methods':sbPayMethod(p.payment_method));
+  if(p.status==='partial')return 'PART PAID · '+sbPayMoney(p.paid)+(p.remaining!==null?' · '+sbPayMoney(p.remaining)+' due':'');
+  return 'NOT PAID';
+}
 function sbPaymentBadge(enquiryId){
   const p=sbPaymentFor(enquiryId);
-  if(p?.status!=='paid')return '';
-  const method=String(p.payment_method||'').toUpperCase();
-  return `<span class="sb-paid-badge">✓ PAID${method?' · '+escapeHtml(method):''}</span>`;
+  if(!p||p.status==='unpaid')return '';
+  return '<span class="sb-paid-badge '+(p.status==='paid'?'':'sb-part-payment-badge')+'">'+(p.status==='paid'?'✓ ':'')+escapeHtml(sbPaymentLabel(enquiryId))+'</span>';
 }
 
 async function loadEnquiries(){
@@ -3998,7 +4010,7 @@ function renderBookingRequests(focusedId=null, inlineList=null){
           </div>
         </div>
         <div class="booking-quick-actions">
-          ${workflow==='booked'?(sbPaymentFor(r.id)?.status==='paid'?`<button type="button" class="sb-take-payment sb-paid-button" disabled>✓ PAID</button>`:`<button type="button" class="sb-take-payment" data-take-payment="${r.id}">TAKE PAYMENT</button>`):''}
+          ${workflow==='booked'?`<button type="button" class="sb-take-payment" data-take-payment="${r.id}">${sbPaymentFor(r.id)?.status==='paid'?'VIEW PAYMENTS':'TAKE PAYMENT'}</button>`:''}
           <button type="button" class="secondary" data-chat-invite="${r.id}">CONTACT</button>
           <button type="button" class="secondary" data-toggle-booking-edit="${r.id}">${workflow==='new'?'REVIEW & CONFIRM':workflow==='confirmation'?'MANAGE CONFIRMATION':'EDIT BOOKING'}</button>
         </div>
@@ -4506,7 +4518,7 @@ function renderUpcoming(){
   list.innerHTML=rows.map(r=>{
     const d=new Date(r.booking_date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
     const time=(r.booking_time||'').slice(0,5), end=(r.booking_end_time||'').slice(0,5);
-    return `<article class="completed-card pipeline-card" data-job-id="${r.id}" data-job-name="${escapeHtml(r.name)}" data-job-search="${escapeHtml([r.name,r.vehicle,r.service,r.booking_location,d,time,end].filter(Boolean).join(' ').toLowerCase())}"><div class="completed-card-head"><div><h3>${escapeHtml(r.name)}</h3><div class="completed-meta">${escapeHtml(r.vehicle)} · ${escapeHtml(r.service)}<br><strong>${escapeHtml(d)} · ${escapeHtml(time?time+(end?'–'+end:''):'Time TBC')}</strong></div></div><div class="completed-price">${r.quoted_price!=null?'£'+Number(r.quoted_price).toFixed(2):'—'}</div></div><div class="pipeline-details"><div><small>LOCATION</small><strong>${escapeHtml(r.booking_location||'Not set')}</strong></div><div><small>PAYMENT</small><strong>${sbPaymentFor(r.id)?.status==='paid'?`<span class="sb-paid-text">PAID${sbPaymentFor(r.id)?.payment_method?' · '+escapeHtml(String(sbPaymentFor(r.id).payment_method).toUpperCase()):''}</span>`:'NOT PAID'}</strong></div></div>${sbPrepPanel(r)}
+    return `<article class="completed-card pipeline-card" data-job-id="${r.id}" data-job-name="${escapeHtml(r.name)}" data-job-search="${escapeHtml([r.name,r.vehicle,r.service,r.booking_location,d,time,end].filter(Boolean).join(' ').toLowerCase())}"><div class="completed-card-head"><div><h3>${escapeHtml(r.name)}</h3><div class="completed-meta">${escapeHtml(r.vehicle)} · ${escapeHtml(r.service)}<br><strong>${escapeHtml(d)} · ${escapeHtml(time?time+(end?'–'+end:''):'Time TBC')}</strong></div></div><div class="completed-price">${r.quoted_price!=null?'£'+Number(r.quoted_price).toFixed(2):'—'}</div></div><div class="pipeline-details"><div><small>LOCATION</small><strong>${escapeHtml(r.booking_location||'Not set')}</strong></div><div><small>PAYMENT</small><strong>${escapeHtml(sbPaymentLabel(r.id))}</strong></div></div>${sbPrepPanel(r)}
 <div class="sb-job-control" id="job-control-${r.id}" hidden>
   <div class="sb-job-control-head"><div><small>JOB CONTROL</small><strong>Edit preparation & job details</strong></div><span>BOOKED</span></div>
   <div class="booking-grid">
@@ -4630,7 +4642,7 @@ function renderCompleted(){
     const booked=r.booking_date?new Date(r.booking_date+'T12:00:00').toLocaleDateString('en-GB'):'Not set';
     const paid=sbPaymentFor(r.id)?.status==='paid';
     const hasAgreement=!!r.final_confirmation_id && ['signed','accepted'].includes(String(r.final_confirmation_status||'').toLowerCase());
-    return `<article class="completed-card"><div class="completed-card-head"><div><h3>${escapeHtml(r.name||'Customer')}</h3><div class="completed-meta">${escapeHtml(r.vehicle||'Vehicle not recorded')} · ${escapeHtml(r.service||'Service not recorded')}<br>COMPLETED: ${escapeHtml(date)}<br>BOOKED: ${escapeHtml(booked)}<br>PAYMENT: ${paid?'PAID':'NOT PAID'}</div></div><div class="completed-price">${r.quoted_price!=null?'£'+Number(r.quoted_price).toFixed(2):'—'}</div></div><div class="completed-actions-clean"><button type="button" data-completed-contact="${r.id}">CONTACT CUSTOMER</button><button type="button" class="secondary" data-completed-more="${r.id}">MORE</button></div><div class="completed-more" id="completed-more-${r.id}"><div class="completed-meta">${escapeHtml(r.booking_location||'Location not recorded')}</div>${r.admin_notes?`<div class="pipeline-note"><small>PRIVATE NOTE</small>${escapeHtml(r.admin_notes)}</div>`:''}<div class="enquiry-actions-admin">${hasAgreement?`<button type="button" data-completed-agreement="${r.id}">VIEW SIGNED CONTRACT / DOWNLOAD PDF</button>`:'<div class="status">No signed final agreement is linked to this booking.</div>'}<button type="button" class="secondary" data-complete-schedule="${r.id}">VIEW SCHEDULE</button><button type="button" class="secondary danger" data-delete-completed="${r.id}">DELETE BOOKING</button></div></div></article>`;
+    return `<article class="completed-card"><div class="completed-card-head"><div><h3>${escapeHtml(r.name||'Customer')}</h3><div class="completed-meta">${escapeHtml(r.vehicle||'Vehicle not recorded')} · ${escapeHtml(r.service||'Service not recorded')}<br>COMPLETED: ${escapeHtml(date)}<br>BOOKED: ${escapeHtml(booked)}<br>PAYMENT: ${escapeHtml(sbPaymentLabel(r.id))}</div></div><div class="completed-price">${r.quoted_price!=null?'£'+Number(r.quoted_price).toFixed(2):'—'}</div></div><div class="completed-actions-clean"><button type="button" data-completed-contact="${r.id}">CONTACT CUSTOMER</button><button type="button" class="secondary" data-take-payment="${r.id}">PAYMENTS</button><button type="button" class="secondary" data-completed-more="${r.id}">MORE</button></div><div class="completed-more" id="completed-more-${r.id}"><div class="completed-meta">${escapeHtml(r.booking_location||'Location not recorded')}</div>${r.admin_notes?`<div class="pipeline-note"><small>PRIVATE NOTE</small>${escapeHtml(r.admin_notes)}</div>`:''}<div class="enquiry-actions-admin">${hasAgreement?`<button type="button" data-completed-agreement="${r.id}">VIEW SIGNED CONTRACT / DOWNLOAD PDF</button>`:'<div class="status">No signed final agreement is linked to this booking.</div>'}<button type="button" class="secondary" data-complete-schedule="${r.id}">VIEW SCHEDULE</button><button type="button" class="secondary danger" data-delete-completed="${r.id}">DELETE BOOKING</button></div></div></article>`;
   }).join('');
   list.querySelectorAll('[data-completed-more]').forEach(btn=>btn.onclick=()=>document.querySelector('#completed-more-'+CSS.escape(btn.dataset.completedMore))?.classList.toggle('show'));
   list.querySelectorAll('[data-completed-contact]').forEach(btn=>btn.onclick=()=>{const r=cachedEnquiries.find(x=>String(x.id)===String(btn.dataset.completedContact));if(r?.email){location.href='mailto:'+r.email}else if(r?.phone){location.href='tel:'+r.phone}else alert('No contact details are stored for this customer.');});
@@ -5890,6 +5902,9 @@ document.addEventListener('DOMContentLoaded', function () {
 .sb-cash-success span{font-size:10px;color:#aaa}
 
 .sb-payment-qr-caption.show{display:block}
+.sb-ledger-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0}.sb-ledger-totals>div{border:1px solid #272727;background:#090909;border-radius:12px;padding:12px 7px;text-align:center}.sb-ledger-totals small{display:block;font-size:9px;letter-spacing:.5px;color:#999}.sb-ledger-totals strong{display:block;font-size:17px;margin-top:6px;overflow-wrap:anywhere}.sb-ledger-totals>div:nth-child(2) strong{color:#63e99b}.sb-ledger-totals>div:nth-child(3) strong{color:#f0ad6e}
+.sb-pay-fields{margin:14px 0}.sb-pay-fields label,.sb-split-row label{display:block;font-size:10px;letter-spacing:.7px;color:#aaa;text-transform:uppercase;margin:0 0 6px}.sb-pay-fields select,.sb-pay-fields input,.sb-split-row select,.sb-split-row input{width:100%;min-height:44px;background:#0b0b0b!important;border:1px solid #303030!important;border-radius:10px!important;color:#fff!important;padding:8px!important;font-size:14px!important;box-sizing:border-box;color-scheme:dark}.sb-pay-manual{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sb-payment-sheet [hidden]{display:none!important}.sb-pay-preview,.sb-pay-mode{padding:12px;border:1px solid #303030;border-radius:12px;color:#bbb;font-size:12px;margin:10px 0;line-height:1.5}.sb-pay-mode{border-color:#a86b38;color:#f1bb89}.sb-pay-history{border:1px solid #252525;border-radius:12px;margin:8px 0;padding:9px 12px}.sb-pay-history summary{color:#bbb;font-weight:700;font-size:12px;cursor:pointer}.sb-pay-history-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #222;font-size:12px}.sb-pay-history-row:last-child{border:0}.sb-pay-history-row small{display:block;color:#999;font-size:10px;margin-top:4px}.sb-split-row{padding:12px;border:1px solid #303030;border-radius:12px;margin:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}.sb-split-row>div{min-width:0}.sb-split-row .sb-split-remove{grid-column:1/-1;background:transparent!important;color:#f48d8d!important;font-size:11px!important;padding:6px!important;min-height:26px!important;justify-self:end}.sb-pay-add,.sb-pay-correct{width:100%;margin:6px 0!important}.sb-part-payment-badge{color:#f0ad6e!important;border-color:#a86b38!important}.finance-split{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+
 @media(max-width:560px){
   .sb-payment-sheet{padding:10px 14px 24px;border-radius:24px 24px 0 0}
   .sb-payment-actions{grid-template-columns:1fr}
@@ -5903,7 +5918,7 @@ document.addEventListener('DOMContentLoaded', function () {
   <div id="sbPaymentSetup">
     <div class="sb-payment-kicker">STANCEBOUND · SECURE PAYMENT</div>
     <h2>TAKE PAYMENT.</h2>
-    <div class="sb-payment-sub">Activate a temporary payment request for this customer. It automatically expires after 15 minutes.</div>
+    <div class="sb-payment-sub">Record money already received, split payments or activate a secure card payment.</div>
 
     <div class="sb-payment-summary">
       <div class="sb-payment-summary-row"><span>Customer</span><strong id="sbPayCustomer">—</strong></div>
@@ -5911,17 +5926,33 @@ document.addEventListener('DOMContentLoaded', function () {
       <div class="sb-payment-summary-row"><span>Service</span><strong id="sbPayService">—</strong></div>
     </div>
 
-    <div class="sb-payment-amount-wrap">
-      <label for="sbPayAmount">Amount to collect</label>
+    <div class="sb-ledger-totals">
+      <div><small>JOB TOTAL</small><strong id="sbPayTotal">—</strong></div><div><small>RECEIVED</small><strong id="sbPayReceived">—</strong></div><div><small>OUTSTANDING</small><strong id="sbPayRemaining">—</strong></div>
+    </div>
+    <div id="sbLedgerHistory"></div>
+    <button type="button" id="sbPayCorrect" class="secondary sb-pay-correct" hidden>Correct recorded manual payments</button>
+    <div class="sb-pay-mode" id="sbPayCorrectionNotice" hidden></div>
+    <div class="sb-pay-fields">
+      <label for="sbPayMethod">Payment method</label>
+      <select id="sbPayMethod"><option value="stripe">Card / Stripe (QR or PIN)</option><option value="bank_transfer">Bank transfer received</option><option value="cash">Cash received</option><option value="other">Other payment received</option><option value="split">Split payment / multiple methods</option></select>
+    </div>
+    <div class="sb-payment-amount-wrap" id="sbPaySingle">
+      <label for="sbPayAmount">Amount (£)</label>
       <div class="sb-payment-amount-field"><span>£</span><input id="sbPayAmount" type="number" min="0.01" step="0.01" inputmode="decimal"></div>
     </div>
 
+    <div id="sbPayManualFields" class="sb-pay-fields sb-pay-manual" hidden>
+      <div><label for="sbPayPurpose">Payment type</label><select id="sbPayPurpose"><option value="full">Full payment</option><option value="deposit">Deposit</option><option value="part_payment">Part payment</option><option value="balance">Remaining balance</option></select></div>
+      <div><label for="sbPayDate">Date received</label><input type="date" id="sbPayDate"></div>
+    </div>
+    <div id="sbPaySplit" hidden><div id="sbPaySplitRows"></div><button type="button" class="secondary sb-pay-add" id="sbPayAdd">+ ADD PAYMENT</button></div>
+    <div id="sbPayPreview" class="sb-pay-preview" aria-live="polite"></div>
     <div class="sb-payment-actions">
       <button type="button" class="secondary" id="sbPaymentClose">CANCEL</button>
       <button type="button" class="sb-payment-primary" id="sbPaymentActivate">ACTIVATE PAYMENT</button>
     </div>
     <div class="sb-payment-status" id="sbPaymentStatus"></div>
-    <div class="sb-payment-security">The PIN and secure session are generated by the server. No card details are handled by this Admin page.</div>
+    <div class="sb-payment-security" id="sbPayHelp">Card requests expire after 15 minutes. Manual payment records are for money you have already received.</div>
   </div>
 
   <div class="sb-payment-result" id="sbPaymentResult">
@@ -6002,11 +6033,11 @@ function openExpenseHistory(){const m=document.querySelector('#financeExpenseMod
 async function loadFinance(){
   const st=document.querySelector('#financeStatus');if(st)st.textContent='Loading finance…';
   try{
-    const [s,tRpc,e]=await Promise.all([window.sbAdminSupabase.from('finance_summary').select('*').single(),window.sbAdminSupabase.rpc('sb_finance_list'),window.sbAdminSupabase.from('business_expenses').select('*').order('expense_date',{ascending:false}).limit(200)]);const t={data:tRpc.data||[],error:tRpc.error};
+    const [s,tRpc,e,m]=await Promise.all([window.sbAdminSupabase.from('finance_summary').select('*').single(),window.sbAdminSupabase.rpc('sb_finance_list'),window.sbAdminSupabase.from('business_expenses').select('*').order('expense_date',{ascending:false}).limit(200),window.sbAdminSupabase.rpc('sb_payment_method_totals')]);const t={data:tRpc.data||[],error:tRpc.error};
     if(s.error)throw s.error;if(t.error)throw new Error('Income list: '+t.error.message);if(e.error)throw e.error;
     const revenue=Number(s.data?.total_income||0),profit=Number(s.data?.net_profit||0);
     const set=(q,v)=>{const el=document.querySelector(q);if(el)el.textContent=v};
-    set('#financeRevenue',sbMoney(revenue));set('#financeSpending',sbMoney(s.data?.total_spending));set('#financeProfit',sbMoney(profit));set('#financeMargin',(revenue>0?profit/revenue*100:0).toFixed(1)+'%');set('#financeCash',sbMoney(s.data?.cash_income));set('#financeStripe',sbMoney(s.data?.stripe_income));
+    set('#financeRevenue',sbMoney(revenue));set('#financeSpending',sbMoney(s.data?.total_spending));set('#financeProfit',sbMoney(profit));set('#financeMargin',(revenue>0?profit/revenue*100:0).toFixed(1)+'%');set('#financeCash',sbMoney(s.data?.cash_income));set('#financeStripe',sbMoney(s.data?.stripe_income));set('#financeBank',m.error?'Unavailable':sbMoney(m.data?.bank_transfer));set('#financeOther',m.error?'Unavailable':sbMoney(m.data?.other));
     window.sbFinanceTransactions=t.data||[];
     const count=document.querySelector('#financeTransactionCount');if(count)count.textContent=String(t.data?.length||0);
     const tx=document.querySelector('#financeTransactions');if(tx)tx.innerHTML='';
@@ -6124,8 +6155,126 @@ document.querySelector('#expenseSave')?.addEventListener('click',async()=>{const
   const result = $('#sbPaymentResult');
   const status = $('#sbPaymentStatus');
   const activate = $('#sbPaymentActivate');
+  const methodField=$('#sbPayMethod'), amountField=$('#sbPayAmount'), purposeField=$('#sbPayPurpose'), dateField=$('#sbPayDate'), splitRows=$('#sbPaySplitRows');
+  let paymentJob=null, ledger=null, ledgerLoaded=false, saving=false, replacing=[], batchKey=null, batchSignature='', closeTimer=null;
+  const purposeOptions=[['full','Full payment'],['deposit','Deposit'],['part_payment','Part payment'],['balance','Remaining balance']];
+  function londonDate(value=new Date()){
+    const parts=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));
+    const p=Object.fromEntries(parts.map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day;
+  }
+  function cents(x){return Math.round(Number(x||0)*100)}
+  function availableCents(){
+    if(!ledger||ledger.remaining===null)return null;
+    return cents(ledger.remaining)+replacing.reduce((n,id)=>n+cents(ledger.rows.find(r=>r.id===id)?.amount),0);
+  }
+  function editablePayments(){return (ledger?.rows||[]).filter(r=>r.transaction_type==='income'&&['cash','bank_transfer','other'].includes(r.payment_method)&&!r.stripe_payment_intent_id)}
+  function drawHistory(){
+    const quoted=paymentJob?.quoted_price;
+    $('#sbPayTotal').textContent=quoted==null||quoted===''?'Not set':sbPayMoney(quoted);
+    $('#sbPayReceived').textContent=sbPayMoney(ledger.paid);
+    $('#sbPayRemaining').textContent=ledger.remaining===null?'Not set':ledger.remaining<0?sbPayMoney(-ledger.remaining)+' over':sbPayMoney(ledger.remaining);
+    const rows=[...ledger.rows].sort((a,b)=>String(b.transaction_date).localeCompare(String(a.transaction_date)));
+    $('#sbLedgerHistory').innerHTML=rows.length?'<details class="sb-pay-history"><summary>Payment history · '+rows.length+' entr'+(rows.length===1?'y':'ies')+'</summary>'+rows.map(r=>'<div class="sb-pay-history-row"><div><strong>'+escapeHtml(sbPayMethod(r.payment_method))+(r.transaction_type==='refund'?' · Refund':'')+'</strong><small>'+escapeHtml(r.description||'Payment')+' · '+escapeHtml(new Date(r.transaction_date).toLocaleDateString('en-GB',{timeZone:'Europe/London'}))+'</small></div><b>'+(r.transaction_type==='refund'?'−':'')+sbPayMoney(r.amount)+'</b></div>').join('')+'</details>':'';
+    $('#sbPayCorrect').hidden=!editablePayments().length;
+  }
+  function defaultPurpose(){return ledger?.paid>0?'balance':'full'}
+  function rowPurpose(r){
+    const d=String(r.description||'').toLowerCase();
+    return d.startsWith('deposit')?'deposit':d.startsWith('remaining balance')?'balance':d.startsWith('part payment')?'part_payment':d.startsWith('full payment')?'full':'part_payment';
+  }
+  function addSplitRow(item={}){
+    if(splitRows.children.length>=12)return;
+    const row=document.createElement('div');row.className='sb-split-row';
+    row.innerHTML='<div><label>Method<select data-pay-method><option value="bank_transfer">Bank transfer</option><option value="cash">Cash</option><option value="other">Other</option></select></label></div><div><label>Amount (£)<input data-pay-amount type="number" min=".01" step=".01" inputmode="decimal"></label></div><div><label>Payment type<select data-pay-purpose>'+purposeOptions.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('')+'</select></label></div><div><label>Received date<input type="date" data-pay-date></label></div><button type="button" class="secondary sb-split-remove">REMOVE</button>';
+    row.querySelector('[data-pay-method]').value=item.method||'bank_transfer';
+    row.querySelector('[data-pay-amount]').value=item.amount==null?'':Number(item.amount).toFixed(2);
+    row.querySelector('[data-pay-purpose]').value=item.purpose||'part_payment';
+    const date=row.querySelector('[data-pay-date]');date.max=londonDate();date.value=item.date||londonDate();
+    row.querySelector('button').onclick=()=>{if(splitRows.children.length>1){row.remove();updatePaymentPreview()}};
+    splitRows.appendChild(row);
+    updatePaymentPreview();
+  }
+  function readEntries(){
+    if(methodField.value==='split')return [...splitRows.children].map(r=>({method:r.querySelector('[data-pay-method]').value,amount:Number(r.querySelector('[data-pay-amount]').value),purpose:r.querySelector('[data-pay-purpose]').value,date:r.querySelector('[data-pay-date]').value}));
+    return [{method:methodField.value,amount:Number(amountField.value),purpose:purposeField.value,date:dateField.value}];
+  }
+  function updatePaymentPreview(){
+    const mode=methodField.value, remaining=availableCents(), entries=readEntries(), sum=entries.reduce((n,r)=>n+cents(r.amount),0);
+    const tooMuch=remaining!==null&&sum>remaining;
+    const invalid=entries.some(r=>!Number.isFinite(r.amount)||r.amount<=0||Math.abs(r.amount*100-cents(r.amount))>.00001||(mode!=='stripe'&&(!r.date||r.date>londonDate())));
+    const preview=$('#sbPayPreview');
+    if(!ledgerLoaded){preview.textContent='Loading recorded payments…';activate.disabled=true;return}
+    preview.textContent=tooMuch?'This exceeds the outstanding amount. Correct the recorded payments or update the job price first.':(mode==='stripe'?'Card payment: ':'Recording: ')+sbPayMoney(sum/100)+(remaining!==null?' · Balance after payment: '+sbPayMoney(Math.max(remaining-sum,0)/100):' · Job price not set');
+    activate.disabled=saving||invalid||tooMuch||(remaining!==null&&remaining<=0);
+    activate.textContent=saving?(mode==='stripe'?'ACTIVATING…':'RECORDING…'):mode==='stripe'?'ACTIVATE PAYMENT':replacing.length?'SAVE CORRECTED PAYMENTS':'RECORD RECEIVED PAYMENT'+(mode==='split'?'S':'');
+    $('#sbPayHelp').textContent=mode==='stripe'?'Secure card requests expire after 15 minutes. No card details are handled by Admin.':'Only record money you have actually received. Each payment is saved separately in Finance.';
+  }
+  function syncPaymentFields(){
+    const mode=methodField.value;
+    $('#sbPaySingle').hidden=mode==='split';
+    $('#sbPayManualFields').hidden=mode==='split'||mode==='stripe';
+    $('#sbPaySplit').hidden=mode!=='split';
+    if(mode==='split'&&!splitRows.children.length){addSplitRow({purpose:'part_payment'});addSplitRow({method:'cash',purpose:'balance'})}
+    updatePaymentPreview();
+  }
+  function startCorrection(){
+    const old=editablePayments();
+    if(!old.length||saving)return;
+    replacing=old.map(r=>r.id);
+    methodField.value='split';methodField.disabled=true;
+    splitRows.innerHTML='';
+    old.forEach(r=>addSplitRow({method:r.payment_method,amount:r.amount,purpose:rowPurpose(r),date:londonDate(r.transaction_date)}));
+    $('#sbPayCorrectionNotice').hidden=false;
+    $('#sbPayCorrectionNotice').textContent='Correction mode: replace the '+old.length+' manual payment record(s) below. Card payments are protected. Remove duplicate rows, change amounts or add another payment, then save.';
+    $('#sbPayCorrect').textContent='Exit correction mode';
+    syncPaymentFields();
+  }
+  function exitCorrection(){
+    replacing=[];methodField.disabled=false;methodField.value='stripe';splitRows.innerHTML='';
+    $('#sbPayCorrectionNotice').hidden=true;$('#sbPayCorrect').textContent='Correct recorded manual payments';
+    const remaining=availableCents();amountField.value=remaining!==null&&remaining>0?(remaining/100).toFixed(2):'';
+    syncPaymentFields();
+  }
+  methodField.addEventListener('change',syncPaymentFields);
+  $('#sbPayAdd').addEventListener('click',()=>addSplitRow());
+  $('#sbPayCorrect').addEventListener('click',()=>replacing.length?exitCorrection():startCorrection());
+  setup.addEventListener('input',e=>{if(e.target.matches('input,select'))updatePaymentPreview()});
+  setup.addEventListener('change',e=>{if(e.target.matches('input,select'))updatePaymentPreview()});
+  async function loadPaymentLedger(row){
+    ledgerLoaded=false;ledger=null;paymentJob=row;replacing=[];batchKey=null;batchSignature='';
+    methodField.disabled=false;methodField.value='stripe';splitRows.innerHTML='';amountField.value='';
+    dateField.max=londonDate();dateField.value=londonDate();$('#sbPayCorrect').hidden=true;$('#sbPayCorrect').textContent='Correct recorded manual payments';$('#sbPayCorrectionNotice').hidden=true;
+    $('#sbPayTotal').textContent='—';$('#sbPayReceived').textContent='—';$('#sbPayRemaining').textContent='—';$('#sbLedgerHistory').innerHTML='';
+    syncPaymentFields();
+    try{
+      const client=window.sbAdminSupabase;
+      const [jobRes,financeRes]=await Promise.all([client.from('enquiries').select('quoted_price').eq('id',row.id).single(),client.from('finance_transactions').select('id,enquiry_id,transaction_type,payment_method,amount,description,transaction_date,payment_request_id,stripe_payment_intent_id').eq('enquiry_id',row.id).eq('currency','gbp').order('transaction_date',{ascending:false})]);
+      if(paymentEnquiryId!==row.id||!sheet.classList.contains('show'))return;
+      if(jobRes.error)throw jobRes.error;if(financeRes.error)throw financeRes.error;
+      paymentJob={...row,quoted_price:jobRes.data.quoted_price};
+      ledger=sbSummarizePayments(financeRes.data||[],paymentJob.quoted_price);ledgerLoaded=true;
+      drawHistory();purposeField.value=defaultPurpose();
+      const remaining=availableCents();amountField.value=remaining!==null&&remaining>0?(remaining/100).toFixed(2):'';
+      syncPaymentFields();
+    }catch(e){if(paymentEnquiryId===row.id){status.classList.add('error');status.textContent='Could not load payments. Close and reopen before recording money.';console.error(e)}}
+  }
+  async function recordManualPayment(){
+    const entries=readEntries();
+    if(replacing.length&&!confirm('Replace the selected manual finance records with this corrected breakdown? Card payments will not be changed.'))return;
+    const signature=JSON.stringify([paymentEnquiryId,entries,replacing]);
+    if(batchSignature!==signature){batchSignature=signature;batchKey=crypto.randomUUID()}
+    saving=true;updatePaymentPreview();status.classList.remove('error');status.textContent='Saving payment records…';
+    try{
+      const {data,error}=await window.sbAdminSupabase.rpc('sb_record_job_payments',{p_enquiry_id:paymentEnquiryId,p_entries:entries,p_batch_id:batchKey,p_replace_ids:replacing});
+      if(error)throw error;
+      status.textContent='✓ '+sbPayMoney(data.received)+' recorded'+(data.remaining===null?'':' · '+sbPayMoney(data.remaining)+' outstanding');
+      await refreshAfterPaid();
+    }catch(err){status.classList.add('error');status.textContent=err?.message||'Payment could not be saved. Retry without changing the entries.';saving=false;updatePaymentPreview()}
+  }
 
   function closePaymentSheet(fromHistory=false){
+    if(saving&&fromHistory!==true)return;
+    if(closeTimer)clearTimeout(closeTimer);
     if(paymentPoll){ clearInterval(paymentPoll); paymentPoll=null; }
     if(paymentHistoryOpen && !fromHistory){
       paymentHistoryOpen=false;
@@ -6139,7 +6288,7 @@ document.querySelector('#expenseSave')?.addEventListener('click',async()=>{const
     sheet?.classList.remove('show');
     backdrop?.setAttribute('aria-hidden','true');
     sheet?.setAttribute('aria-hidden','true');
-    setTimeout(() => {
+    closeTimer=setTimeout(() => {
       if(setup) setup.style.display = '';
       result?.classList.remove('show');
       if(status){ status.textContent=''; status.classList.remove('error'); }
@@ -6163,16 +6312,17 @@ document.querySelector('#expenseSave')?.addEventListener('click',async()=>{const
       if(confirmCash){ confirmCash.disabled=false; confirmCash.textContent='CONFIRM CASH'; }
       activePaymentUrl='';
       activePaymentRequestId=null;
-      paymentEnquiryId=null;
+      paymentEnquiryId=null;paymentJob=null;ledgerLoaded=false;saving=false;closeTimer=null;
     }, 280);
   }
 
   function openPaymentSheet(row){
-    paymentEnquiryId = row.id;
+    if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}
+    saving=false;paymentEnquiryId = row.id;
     $('#sbPayCustomer').textContent = row.name || 'Customer';
     $('#sbPayVehicle').textContent = row.vehicle || 'Not set';
     $('#sbPayService').textContent = row.service || 'Not set';
-    $('#sbPayAmount').value = row.quoted_price == null || row.quoted_price === '' ? '' : Number(row.quoted_price).toFixed(2);
+    $('#sbPayAmount').value = '';
     if(setup) setup.style.display='';
     result?.classList.remove('show');
     if(status){status.textContent='';status.classList.remove('error');}
@@ -6184,12 +6334,12 @@ document.querySelector('#expenseSave')?.addEventListener('click',async()=>{const
     paymentHistoryOpen=true;
     backdrop?.setAttribute('aria-hidden','false');
     sheet?.setAttribute('aria-hidden','false');
-    setTimeout(()=>$('#sbPayAmount')?.focus(),300);
+    loadPaymentLedger(row);
   }
 
   async function refreshAfterPaid(){
     try{ await window.sbRefreshAdminEnquiries?.(); }catch(e){ console.warn('Admin refresh after payment failed',e); }
-    closePaymentSheet();
+    saving=false;closePaymentSheet();
     setTimeout(()=>location.reload(),120);
   }
 
@@ -6250,9 +6400,9 @@ document.querySelector('#expenseSave')?.addEventListener('click',async()=>{const
     openPaymentSheet(row);
   });
 
-  $('#sbPaymentClose')?.addEventListener('click', closePaymentSheet);
-  $('#sbPaymentDone')?.addEventListener('click', closePaymentSheet);
-  backdrop?.addEventListener('click', closePaymentSheet);
+  $('#sbPaymentClose')?.addEventListener('click', ()=>closePaymentSheet());
+  $('#sbPaymentDone')?.addEventListener('click', ()=>closePaymentSheet());
+  backdrop?.addEventListener('click', ()=>closePaymentSheet());
 
   $('#sbPaymentShowQr')?.addEventListener('click', () => {
     const wrap=$('#sbPaymentQrWrap');
@@ -6374,6 +6524,8 @@ if(!target.dataset.rendered){
   });
 
   activate?.addEventListener('click', async () => {
+    if(!ledgerLoaded||saving||activate.disabled)return;
+    if(methodField.value!=='stripe'){await recordManualPayment();return;}
     const amount = Number($('#sbPayAmount')?.value);
     if(!paymentEnquiryId){
       status.textContent='Booking could not be identified.';
@@ -6387,7 +6539,7 @@ if(!target.dataset.rendered){
       return;
     }
 
-    activate.disabled=true;
+    saving=true;activate.disabled=true;
     activate.textContent='ACTIVATING…';
     status.classList.remove('error');
     status.textContent='Creating secure payment request…';
@@ -6426,13 +6578,13 @@ if(!target.dataset.rendered){
         $('#sbPaymentExpiry').textContent='Expires in 15 minutes';
       }
 
-      setup.style.display='none';
+      saving=false;setup.style.display='none';
       result.classList.add('show');
     }catch(err){
       console.error('STANCEBOUND payment activation failed:',err);
       status.textContent=err?.message || 'Could not activate payment.';
       status.classList.add('error');
-      activate.disabled=false;
+      saving=false;activate.disabled=false;
       activate.textContent='ACTIVATE PAYMENT';
     }
   });
