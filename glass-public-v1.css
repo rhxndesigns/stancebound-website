@@ -219,3 +219,11 @@ html body #driveHeader{border-bottom-color:transparent!important;box-shadow:0 7p
   -webkit-mask-composite:source-over;mask-composite:add;
  }
 }
+
+/* The hero owns the reflection media: remove the duplicate, hard-edged poster from its page backdrop. */
+html body #sbPublicMain:has(>#home.active){
+ background-color:#17191f!important;
+ background-image:radial-gradient(ellipse 80% 560px at 0 260px,rgba(89,103,128,.19),transparent 100%),radial-gradient(ellipse 82% 650px at 100% 670px,rgba(113,40,58,.23),transparent 100%),linear-gradient(180deg,#181b21 0,#1a1c23 300px,#17191f 900px,#101216 1550px,#17141b 100%)!important;
+ background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important;
+}
+@media(prefers-contrast:more){html body #sbPublicMain:has(>#home.active){background-image:none!important;background-color:#111216!important}}
