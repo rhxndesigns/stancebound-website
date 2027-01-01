@@ -105,3 +105,6 @@ html body #sbDock.is-open .sb-shade{background:rgba(3,4,6,.19)!important;-webkit
 }
 /* A drag-open gesture selects the actual row immediately, not an animating geometry. */
 html body #sbDock.is-dragging #sbWheel.sb-glass-rail{transition:none!important}
+
+/* Sidebar labels share the glass row, never an isolated rectangular surface. */
+html body #sbDock:is([data-site="main"],[data-site="headlight-restoration"],[data-site="mobile-valeting-llanelli"],[data-site="areas-covered"]) #sbWheel.sb-glass-rail .sb-slice .sb-rail-label{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-align:left!important;inset:auto!important;}
