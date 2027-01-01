@@ -257,3 +257,57 @@ html body #driveHeader .mast-actions .drive-primary:is(:hover,:focus-visible){bo
 @media(max-width:365px){html body #driveHeader .mast-actions{gap:4px!important}html body #driveHeader .mast-actions .drive-primary{padding-inline:8px!important}}
 html.sbm-calm body #driveHeader::after{animation:none;background-position:50% 50%}
 @media(prefers-reduced-motion:reduce){html body #driveHeader::after{animation:none;background-position:50% 50%}}
+
+/* Standalone service FAQs: one inset glass surface, clean native disclosure rows. */
+html body #sbPublicMain.sb-service-shell .sb-service-section:has(> .sb-service-faq){
+  box-sizing:border-box;padding:clamp(17px,4.4vw,30px)!important;
+  border:1px solid #d9dfe835!important;border-radius:22px!important;
+  background:radial-gradient(ellipse at 100% 0%,#ec3e5620,transparent 60%),linear-gradient(145deg,#41465168,#181a21be 72%)!important;
+  box-shadow:inset 0 1px 0 #fff2,0 12px 28px #0003!important;
+}
+html body #sbPublicMain.sb-service-shell .sb-service-section:has(> .sb-service-faq) .sb-service-index{
+  margin:0 0 9px!important;letter-spacing:.15em;color:#c4c8d0
+}
+html body #sbPublicMain.sb-service-shell .sb-service-section:has(> .sb-service-faq) h2{
+  margin:0 0 16px!important;line-height:1.15;
+}
+html body #sbPublicMain.sb-service-shell .sb-service-faq{
+  display:grid;gap:0;min-width:0;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html body #sbPublicMain.sb-service-shell .sb-service-faq>details{
+  margin:0!important;padding:0!important;min-width:0;
+  background:transparent!important;border:0!important;border-top:1px solid #e3e7f128!important;border-radius:0!important;
+  box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+html body #sbPublicMain.sb-service-shell .sb-service-faq>details:last-child{
+  border-bottom:1px solid #e3e7f128!important
+}
+html body #sbPublicMain.sb-service-shell .sb-service-faq>details>summary{
+  display:flex;align-items:center;justify-content:space-between;gap:13px;
+  min-height:52px;padding:13px 4px!important;box-sizing:border-box;
+  cursor:pointer;list-style:none;text-align:left;font-weight:700;color:#f2f3f6;
+  line-height:1.45;font-size:clamp(15px,3.8vw,17px);overflow-wrap:anywhere;
+}
+html body #sbPublicMain.sb-service-shell .sb-service-faq>details>summary::-webkit-details-marker{display:none}
+html body #sbPublicMain.sb-service-shell .sb-service-faq>details>summary::marker{content:""}
+html body #sbPublicMain.sb-service-shell .sb-service-faq>details>summary::after{
+  content:"";display:block;flex:0 0 9px;width:9px;height:9px;
+  border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg);margin-right:4px;transition:transform .2s ease;color:#e6a4ad;
+}
+html body #sbPublicMain.sb-service-shell .sb-service-faq>details[open]>summary{
+  color:#ff8799!important;
+}
+html body #sbPublicMain.sb-service-shell .sb-service-faq>details[open]>summary::after{
+  transform:rotate(225deg);color:#ff8799;
+}
+html body #sbPublicMain.sb-service-shell .sb-service-faq>details>summary:is(:hover,:focus-visible){
+  color:#ff9dac!important;
+}
+html body #sbPublicMain.sb-service-shell .sb-service-faq>details>p{
+  margin:0!important;padding:0 4px 17px!important;line-height:1.65;font-size:15px;color:#dadee5!important;
+  overflow-wrap:anywhere;
+}
+@media(prefers-reduced-motion:reduce){html body #sbPublicMain.sb-service-shell .sb-service-faq>details>summary::after{transition:none!important}}
+@media(prefers-contrast:more){html body #sbPublicMain.sb-service-shell .sb-service-section:has(> .sb-service-faq){background:#161820!important;border-color:#d9dfe891!important}}
