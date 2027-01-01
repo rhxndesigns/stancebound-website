@@ -117,6 +117,17 @@
  const inView=el=>{const r=el.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth};
  const noMotion=()=>motion.matches||root.classList.contains('sbm-calm')||document.hidden;
  function safe(el){return el&&el.isConnected&&visible(el)&&!el.matches(skip)&&!el.closest(skip);}
+ const featuredCard=el=>!!el&&el.matches('#home .home-choice,#home .lens-result');
+ function featuredRise(el,delay=0){
+   // A visible physical panel enters as one piece, without animated clipping.
+   // The headlight comparison remains a functioning control throughout.
+   return animate(el,[
+     {opacity:0.08,transform:'perspective(1100px) translateY(104px) translateZ(-125px) rotateX(18deg) scale(.94)',transformOrigin:'50% 100%',offset:0},
+     {opacity:.68,transform:'perspective(1100px) translateY(48px) translateZ(-58px) rotateX(9deg) scale(.97)',transformOrigin:'50% 100%',offset:.42},
+     {opacity:1,transform:'perspective(1100px) translateY(-3px) translateZ(0px) rotateX(-1deg) scale(1)',transformOrigin:'50% 100%',offset:.86},
+     {opacity:1,transform:'none',transformOrigin:'50% 100%'}
+   ],1750,Math.min(delay,120),'cubic-bezier(.32,.1,.35,1)');
+ }
  function targets(page){
    if(!page)return [];
    const isHome=page.id==='home';
@@ -142,7 +153,9 @@
    for(const el of all('#sb-service-directory-title,#sb-service-directory a,.sb-scroll-reveal,.home-reveal',page)){
      if(!el.querySelector(skip)&&!el.matches('main,footer'))add(el);
    }
-   return nodes.filter(el=>!nodes.some(other=>other!==el&&el.contains(other))).slice(0,200);
+   const features=isHome?all('.home-choice,.lens-result',page).filter(safe):[];
+   const normal=nodes.filter(el=>!features.some(card=>el===card||el.contains(card)||card.contains(el)));
+   return [...features,...normal.filter(el=>!normal.some(other=>other!==el&&el.contains(other)))].slice(0,200);
  }
  // Only arm panels which have not reached the inspection zone. Keep real
  // dimensions, accessibility tree and controls; focus makes a pending panel visible.
@@ -182,7 +195,8 @@
      const interactive=el.matches('input,button[aria-expanded],details,nav')||!!el.querySelector('input,select,textarea,iframe,video,[role="slider"],[aria-expanded="true"]');
      const imagePanel=el.matches('img,figure,.photo,.sb-project-tile,.sbx-frame,.product-card,.home-feature-compact,.home-showcase,.sb-study')||!!el.querySelector('img,picture');
      let a;
-     if(el.matches('h1,h2,h3,.sbx-title,.race-title'))a=titleRise(el,Math.min(delay,160),initial?800:720);
+     if(featuredCard(el))a=featuredRise(el,delay);
+     else if(el.matches('h1,h2,h3,.sbx-title,.race-title'))a=titleRise(el,Math.min(delay,160),initial?800:720);
      else if(el.matches('p,small,blockquote,li,.sbx-kicker'))a=softText(el,delay);
      else a=depthRise(el,delay,imagePanel?1450:1150,imagePanel?95:65,!interactive);
      const done=()=>{el.classList.remove('sb-depth-revealing');if(imagePanel&&!initial&&triggered(el))document.dispatchEvent(new CustomEvent('sb-depth-panel-settled',{detail:{element:el}}))};
@@ -242,7 +256,20 @@
    }
    const replay=$('#sbReplay');if(replay){replay.hidden=false;replay.textContent='Replay entrance';replay.onclick=()=>run(true)}
    // Existing reduced-motion, deep links, data saving and customer journeys remain respected.
-   for(const evt of ['pointerdown','keydown','focusin'])document.addEventListener(evt,event=>{const action=evt==='keydown'||event.target?.closest?.('button,a,input,select,textarea,[role=button]');if(!action)return;if(playing)cleanup(true);else if(evt==='focusin'||evt==='keydown'||evt==='pointerdown'){for(const a of [...active])a.cancel();active=[];}const pending=event.target?.closest?.('.sb-depth-armed');if(pending&&armed.has(pending)){seen.add(pending);disarm(pending);watch?.unobserve(pending)}},{passive:true,capture:true});
+   // A touch on a card may be the start of a swipe, not a tap. Do not
+   // cancel ongoing entrances on pointerdown; only a completed activation or
+   // keyboard navigation can finish visual effects early.
+   let keyboardMode=false;
+   document.addEventListener('pointerdown',()=>{keyboardMode=false},{passive:true,capture:true});
+   for(const evt of ['click','keydown','focusin'])document.addEventListener(evt,event=>{
+     if(evt==='keydown')keyboardMode=true;
+     if(evt==='focusin'&&!keyboardMode)return;
+     const action=evt==='keydown'||event.target?.closest?.('button,a,input,select,textarea,[role=button]');
+     if(!action)return;
+     if(playing)cleanup(true);else {for(const a of [...active])a.cancel();active=[];}
+     const pending=event.target?.closest?.('.sb-depth-armed');
+     if(pending&&armed.has(pending)){seen.add(pending);disarm(pending);watch?.unobserve(pending)}
+   },{passive:true,capture:true});
    addEventListener('pagehide',()=>{cleanup(true);clearArmed()});addEventListener('hashchange',()=>{if(playing)cleanup(true)});
    document.addEventListener('visibilitychange',()=>{if(document.hidden){cleanup(true);clearArmed()}else if(!noMotion()){seen=new WeakSet();observeSections(false)}});
    motion.addEventListener?.('change',()=>{if(motion.matches){cleanup(true);clearArmed();watch?.disconnect();watch=null}else {seen=new WeakSet();observeSections(false)}});
