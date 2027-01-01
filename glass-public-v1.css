@@ -227,3 +227,33 @@ html body #sbPublicMain:has(>#home.active){
  background-size:100% 100%!important;background-position:center top!important;background-repeat:no-repeat!important;
 }
 @media(prefers-contrast:more){html body #sbPublicMain:has(>#home.active){background-image:none!important;background-color:#111216!important}}
+
+/* Slim floating masthead: illuminated red edge, accessible 44px controls. */
+:root{--mast:64px!important}
+html body #driveHeader{
+  min-height:var(--mast)!important;height:var(--mast)!important;
+  gap:clamp(12px,2vw,30px)!important;
+  background:linear-gradient(120deg,rgba(37,37,43,.94),rgba(12,13,17,.92) 66%,rgba(34,15,23,.90))!important;
+  border-bottom:1px solid rgba(248,67,85,.23)!important;
+  box-shadow:0 6px 22px #0005,inset 0 1px 0 #ffffff13!important;
+}
+html body #driveHeader::after{
+  content:"";position:absolute;pointer-events:none;bottom:-1px;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent 0%,#e82b4538 24%,#ff344f 48%,#ff8b98 50%,#ff344f 52%,#e82b4538 76%,transparent 100%);
+  background-size:220% 100%;background-position:100% 50%;
+  filter:drop-shadow(0 1px 4px #ff324f93);animation:sbMastGlow 7s ease-in-out infinite alternate;
+}
+@keyframes sbMastGlow{from{background-position:100% 50%}to{background-position:0% 50%}}
+html body #driveHeader .sb-brand{height:46px!important}
+html body #driveHeader .mast-actions{gap:9px!important}
+html body #driveHeader #sbMotionSearchButton{width:44px!important;height:44px!important;min-height:44px!important;background:#ffffff08;border-color:#ffffff26}
+html body #driveHeader .mast-actions .drive-primary{
+ min-height:44px!important;padding-block:8px!important;border-radius:999px!important;
+ border-color:#ffffff36!important;background:linear-gradient(145deg,#ffffff0c,#ff36501b)!important;
+ box-shadow:inset 0 1px 0 #ffffff16,0 0 14px #f82e4110!important
+}
+html body #driveHeader .mast-actions .drive-primary:is(:hover,:focus-visible){border-color:#ff8594!important;background:#9e2139!important}
+@media(max-width:1040px){:root{--mast:54px!important}html body #driveHeader{gap:5px!important}html body #driveHeader .sb-brand{height:42px!important}html body #driveHeader .mast-actions .drive-primary{gap:8px!important;padding-inline:12px!important}}
+@media(max-width:365px){html body #driveHeader .mast-actions{gap:4px!important}html body #driveHeader .mast-actions .drive-primary{padding-inline:8px!important}}
+html.sbm-calm body #driveHeader::after{animation:none;background-position:50% 50%}
+@media(prefers-reduced-motion:reduce){html body #driveHeader::after{animation:none;background-position:50% 50%}}
