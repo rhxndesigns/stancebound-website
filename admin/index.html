@@ -1852,6 +1852,65 @@ body:has(#editor:not(.hidden)){background:radial-gradient(ellipse at 74% 0%,#633
 #editor .analytics-metric strong{color:#fcf7fc!important}
 @media(max-width:760px){#editor .admin-topbar{padding:12px 14px!important;border-radius:18px!important}#editor :is(.sb-home-hero,.sb-flow-board,.sb-today-card,.admin-fast,.panel,.analytics-card){border-radius:18px!important}#editor .sb-flow-track{gap:6px!important}#editor .sb-flow-link{font-size:11px!important}}
 @media(prefers-reduced-motion:reduce){#editor .admin-tab{transition:none!important}}
+
+/* STANCEBOUND / AMBIENT REFLECTIONS — unify nested glass without altering navigation. */
+html.sb-admin-authorized body:has(#editor:not(.hidden)){
+  background:radial-gradient(ellipse 80% 60% at 88% 13%,#6e2c424d,transparent 70%),radial-gradient(ellipse 74% 55% at 3% 72%,#4a546e41,transparent 75%),linear-gradient(145deg,#15161d,#201720 54%,#0e1018)!important;
+}
+html.sb-admin-authorized body #editor:not(.hidden)::before{
+  background:radial-gradient(ellipse at 78% 23%,#a1526736,transparent 57%),radial-gradient(ellipse at 14% 72%,#7183a12b,transparent 60%)!important;
+  opacity:.83!important;
+}
+/* Older theme declarations targeted .sb-flow-track .sb-flow-node with higher specificity.
+   Match the full selector and use a genuinely translucent surface, not near-black blocks. */
+html.sb-admin-authorized body #editor .sb-flow-board{
+  padding:clamp(13px,2vw,20px)!important;
+  background:linear-gradient(138deg,#4a40504d,#24202c44)!important;
+  border:1px solid #e9d6eb32!important;
+}
+html.sb-admin-authorized body #editor .sb-flow-track{
+  background:transparent!important;box-shadow:none!important;gap:9px!important;
+}
+html.sb-admin-authorized body #editor .sb-flow-track .sb-flow-node{
+  background:linear-gradient(145deg,rgba(226,206,231,.10),rgba(189,165,201,.035))!important;
+  border:1px solid rgba(238,221,245,.18)!important;
+  border-radius:15px!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09)!important;
+}
+html.sb-admin-authorized body #editor .sb-flow-track .sb-flow-node:is(:hover,:focus-visible){
+  background:linear-gradient(145deg,#d9a1bd27,#c6b0d514)!important;
+  border-color:#ffa2b679!important;
+}
+html.sb-admin-authorized body #editor .sb-flow-track .sb-flow-node i{
+  background:none!important;border:0!important;box-shadow:none!important;
+  color:#ffa4b7!important;
+}
+html.sb-admin-authorized body #editor .sb-flow-track .sb-flow-node.complete i{color:#a2ddc3!important}
+html.sb-admin-authorized body #editor .sb-flow-track .sb-flow-node i svg{
+  background:none!important;border:0!important;box-shadow:none!important;
+}
+/* Same smoked material on the specific dark controls shown in Ryan's screenshot. */
+html.sb-admin-authorized body #editor .admin-hero-actions button+button,
+html.sb-admin-authorized body #editor .admin-topbar .admin-utilities :is(#jumpOpen,#moreBtn.sb-security-button,#sbNotifyBell),
+html.sb-admin-authorized body #editor .admin-site{
+  background:linear-gradient(140deg,rgba(229,212,233,.11),rgba(172,151,190,.035))!important;
+  border:1px solid #e9d9ee33!important;color:#faf5fc!important;
+  box-shadow:inset 0 1px 0 #ffffff16!important;border-radius:13px!important;
+}
+html.sb-admin-authorized body #editor .admin-hero-actions button+button:is(:hover,:focus-visible),
+html.sb-admin-authorized body #editor .admin-topbar .admin-utilities :is(#jumpOpen,#moreBtn.sb-security-button,#sbNotifyBell):is(:hover,:focus-visible){
+  background:#e2bad32a!important;border-color:#ffa2b679!important;
+}
+html.sb-admin-authorized body #editor :is(.fast-grid button,.sb-personal-link){
+  background:linear-gradient(130deg,#e1caed12,#c6aed709)!important;border-color:#e9d9ee2b!important;
+}
+@media(max-width:760px){
+  html.sb-admin-authorized body #editor .sb-flow-board{padding:13px!important}
+  html.sb-admin-authorized body #editor .sb-flow-track{gap:8px!important}
+}
+@media(prefers-contrast:more){
+  html.sb-admin-authorized body #editor .sb-flow-track .sb-flow-node{background:#302a38!important;border-color:#e9d9ee80!important}
+}
 </style>
 </head>
 

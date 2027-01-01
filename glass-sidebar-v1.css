@@ -1,0 +1,107 @@
+/* STANCEBOUND · Glass Sidebar
+   Replaces the radial appearance only. Existing dock, routes and motion stay intact. */
+html body #sbDock #sbWheel.sb-glass-rail{
+  position:absolute!important;left:auto!important;right:12px!important;bottom:calc(100% + 10px)!important;
+  width:min(272px,calc(100vw - 24px))!important;max-height:calc(100dvh - var(--sb-bar,58px) - 100px)!important;
+  height:auto!important;aspect-ratio:auto!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column;gap:4px;padding:10px!important;
+  border:1px solid rgba(238,242,248,.28)!important;border-radius:22px!important;
+  background:linear-gradient(140deg,rgba(79,80,88,.54),rgba(23,25,30,.77) 38%,rgba(14,16,20,.82) 74%,rgba(79,23,37,.60))!important;
+  box-shadow:0 24px 50px #0007,inset 0 1px 0 #ffffff38,inset 1px 0 0 #ffffff10!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.25)!important;backdrop-filter:blur(22px) saturate(1.25)!important;
+  overflow:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff41 transparent;
+  transform-origin:right bottom!important;transform:translate3d(0,12px,0) scale(.97)!important;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:width .28s cubic-bezier(.2,.8,.2,1),transform .25s cubic-bezier(.2,.8,.2,1),opacity .18s,visibility 0s .26s!important;
+  touch-action:none;
+}
+html body #sbDock.is-open #sbWheel.sb-glass-rail{
+  transform:translate3d(0,0,0) scale(1)!important;opacity:1;visibility:visible;pointer-events:auto;
+  transition:width .31s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1),opacity .20s,visibility 0s!important;
+}
+html body #sbDock #sbWheel.sb-glass-rail.sb-rail-compact{width:70px!important;padding:8px!important}
+html body #sbDock #sbWheel.sb-glass-rail .sb-dial{display:none!important}
+html body #sbDock #sbWheel.sb-glass-rail .sb-rail-head{display:flex;align-items:center;gap:9px;min-height:52px;padding:4px 2px 9px;border-bottom:1px solid #eef2fa24;margin-bottom:4px;flex:none}
+html body #sbDock #sbWheel.sb-glass-rail .sb-rail-brand{display:flex;align-items:center;justify-content:center;width:39px;height:39px;flex:0 0 39px;border-radius:50%;
+  background:radial-gradient(circle at 26% 20%,#ff6178,#c4213b 52%,#5b1121 100%);
+  border:1px solid #ff80918f;box-shadow:0 4px 20px #e22b4938,inset 0 1px 0 #ffffff40}
+html body #sbDock #sbWheel.sb-glass-rail .sb-rail-brand i{display:block;width:26px;height:26px;background:var(--shield) center/contain no-repeat;filter:brightness(2.1)}
+html body #sbDock #sbWheel.sb-glass-rail .sb-rail-name{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px;white-space:nowrap;overflow:hidden}
+html body #sbDock #sbWheel.sb-glass-rail .sb-rail-name strong{font:800 11px/1.2 Manrope,system-ui,sans-serif!important;letter-spacing:.065em;color:#fff}
+html body #sbDock #sbWheel.sb-glass-rail .sb-rail-name small{font:600 10px/1.3 Manrope,system-ui,sans-serif!important;color:#d6d8df}
+html body #sbDock #sbWheel.sb-glass-rail .sb-rail-toggle{
+  display:grid!important;place-items:center;width:28px!important;height:44px!important;flex:0 0 28px;
+  padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;color:#f6f6f9!important;border-radius:12px!important;cursor:pointer;
+}
+html body #sbDock #sbWheel.sb-glass-rail .sb-rail-toggle svg{width:19px!important;height:19px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;background:none!important}
+html body #sbDock #sbWheel.sb-glass-rail .sb-rail-toggle:is(:hover,:focus-visible){background:#ffffff1a!important;outline:2px solid #ff7b90!important;outline-offset:1px!important}
+html body #sbDock #sbWheel.sb-glass-rail .sb-rail-items-title{
+  display:block;padding:6px 10px 3px;font:700 10px/1.5 Manrope,system-ui,sans-serif!important;letter-spacing:.15em;text-transform:uppercase;color:#dadce2;
+}
+html body #sbDock #sbWheel.sb-glass-rail .sb-slice{
+  position:relative!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  flex:0 0 auto!important;width:100%!important;min-height:48px!important;height:48px!important;margin:0!important;padding:0 11px!important;
+  transform:none!important;translate:none!important;scale:none!important;
+  background:none!important;border:1px solid transparent!important;border-radius:14px!important;box-shadow:none!important;
+  color:#f3f3f6!important;overflow:visible!important;pointer-events:auto!important;cursor:pointer;touch-action:none;
+  text-transform:none!important;letter-spacing:0!important;white-space:nowrap;
+  transition:background .18s,border-color .18s,box-shadow .18s!important;
+}
+html body #sbDock #sbWheel.sb-glass-rail .sb-slice::before,
+html body #sbDock #sbWheel.sb-glass-rail .sb-slice::after{content:none!important;display:none!important;clip-path:none!important;pointer-events:none!important}
+html body #sbDock #sbWheel.sb-glass-rail .sb-slice>span{
+  position:static!important;inset:auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px!important;
+  opacity:1!important;transform:none!important;translate:none!important;scale:none!important;transition:none!important;
+  background:none!important;border:none!important;box-shadow:none!important;padding:0!important;color:inherit!important;
+  width:100%;font:650 14px/1.2 Manrope,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;pointer-events:none;
+}
+html body #sbDock #sbWheel.sb-glass-rail .sb-slice>span>svg{
+  display:block!important;width:21px!important;height:21px!important;aspect-ratio:1;flex:0 0 21px!important;
+  background:none!important;border:0!important;box-shadow:none!important;transform:none!important;translate:none!important;scale:none!important;color:inherit!important;stroke:currentColor!important
+}
+html body #sbDock #sbWheel.sb-glass-rail .sb-rail-label{
+  display:block!important;position:static!important;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;
+  background:none!important;border:0!important;box-shadow:none!important;opacity:1!important;transform:none!important
+}
+html body #sbDock #sbWheel.sb-glass-rail .sb-slice[aria-current]{
+  background:linear-gradient(140deg,#ffffff24,#ffffff10)!important;border-color:#e9edf33f!important;
+  box-shadow:inset 0 1px 0 #ffffff26,0 4px 15px #0003!important;
+}
+html body #sbDock #sbWheel.sb-glass-rail .sb-slice[aria-current]>span>svg{color:#ff8796!important;stroke:#ff8796!important}
+html body #sbDock #sbWheel.sb-glass-rail .sb-slice[data-go="booking"]:not([aria-current]){
+  background:linear-gradient(140deg,#e02e4931,#7f182c24)!important;border-color:#ff769438!important;
+}
+html body #sbDock #sbWheel.sb-glass-rail .sb-slice:is(:hover,.is-target,:focus-visible){
+  background:linear-gradient(135deg,#f7f9ff28,#fa527a25)!important;border-color:#eff1f768!important;color:#fff!important;
+  box-shadow:inset 0 1px 0 #ffffff30,0 6px 15px #0003!important;
+}
+html body #sbDock #sbWheel.sb-glass-rail .sb-slice:focus-visible{outline:2px solid #ff8095!important;outline-offset:2px!important}
+html body #sbDock #sbWheel.sb-glass-rail.sb-rail-compact .sb-rail-head{flex-direction:column;gap:2px;min-height:0;padding:3px 0 5px}
+html body #sbDock #sbWheel.sb-glass-rail.sb-rail-compact :is(.sb-rail-name,.sb-rail-items-title,.sb-rail-label){display:none!important}
+html body #sbDock #sbWheel.sb-glass-rail.sb-rail-compact .sb-rail-toggle{width:44px!important;height:44px!important;flex-basis:44px}
+html body #sbDock #sbWheel.sb-glass-rail.sb-rail-compact .sb-rail-toggle svg{transform:rotate(180deg)}
+html body #sbDock #sbWheel.sb-glass-rail.sb-rail-compact .sb-slice{justify-content:center!important;padding:0!important}
+html body #sbDock #sbWheel.sb-glass-rail.sb-rail-compact .sb-slice>span{justify-content:center!important;width:auto;gap:0!important}
+/* The page remains recognizable through glass. The original click-away shade remains functional. */
+html body #sbDock.is-open .sb-shade{background:rgba(3,4,6,.19)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+@media(max-width:640px){
+ html body #sbDock #sbWheel.sb-glass-rail{right:10px!important;bottom:calc(100% + 8px)!important;width:min(250px,calc(100vw - 20px))!important;
+ background:linear-gradient(145deg,rgba(57,60,67,.78),rgba(19,21,26,.87) 54%,rgba(54,24,34,.82))!important;
+ -webkit-backdrop-filter:blur(15px) saturate(1.15)!important;backdrop-filter:blur(15px) saturate(1.15)!important}
+ html body #sbDock #sbWheel.sb-glass-rail.sb-rail-compact{width:70px!important}
+}
+@media(max-height:520px){
+ html body #sbDock #sbWheel.sb-glass-rail{max-height:calc(100dvh - var(--sb-bar,58px) - 34px)!important;touch-action:pan-y!important}
+ html body #sbDock #sbWheel.sb-glass-rail button{touch-action:pan-y!important}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+ html body #sbDock #sbWheel.sb-glass-rail{background:linear-gradient(145deg,#33363d,#16191f 75%,#2a1820)!important}
+}
+@media(prefers-contrast:more){
+ html body #sbDock #sbWheel.sb-glass-rail{background:linear-gradient(145deg,#303239,#121418)!important;border-color:#e7eaf1!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html body #sbDock #sbWheel.sb-glass-rail,html body #sbDock #sbWheel.sb-glass-rail .sb-slice{transition:none!important;animation:none!important}
+}
+/* A drag-open gesture selects the actual row immediately, not an animating geometry. */
+html body #sbDock.is-dragging #sbWheel.sb-glass-rail{transition:none!important}

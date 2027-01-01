@@ -158,3 +158,35 @@ html body #sbQuoteOverlay .sbq-btn.alt{background:#22252dbb!important;border-col
 /* Matching material on the three standalone public service pages. */
 html body #sbPublicMain.sb-service-shell :is(.sb-service-section,.sb-service-next-grid a,.sb-service-faq details,.sb-service-grid>article,.sb-headlight-media,.sb-headlight-video-grid>*){background:var(--sb-glass)!important;border-color:var(--sb-glass-edge)!important;border-radius:14px!important;box-shadow:var(--sb-glass-shadow)!important;-webkit-backdrop-filter:blur(var(--sb-glass-blur));backdrop-filter:blur(var(--sb-glass-blur))}
 html body #sbPublicMain.sb-service-shell .sb-service-hero{border-color:var(--sb-glass-edge)!important;border-radius:16px!important;box-shadow:var(--sb-glass-shadow)!important}
+
+/* STANCEBOUND / AMBIENT REFLECTIONS — background only; no nav, layout, motion or media edits. */
+html body #sbPublicMain{
+  background-color:#0c0d10!important;
+  background-image:
+    linear-gradient(180deg,rgba(7,9,12,.22) 0,rgba(7,9,12,.03) 300px,rgba(7,9,12,.20) 800px,rgba(7,9,12,.10) 100%),
+    radial-gradient(ellipse 85% 40% at 88% 26%,rgba(124,39,55,.30),transparent 74%),
+    radial-gradient(ellipse 75% 40% at 4% 68%,rgba(88,102,126,.26),transparent 76%),
+    linear-gradient(115deg,rgba(13,15,19,.89) 0%,rgba(28,30,38,.82) 42%,rgba(14,16,20,.88) 76%,rgba(11,12,16,.95) 100%),
+    url('/images/reflection-poster.webp')!important;
+  background-position:center top,center top,center top,center top,center top!important;
+  background-size:100% 100%,100% 960px,100% 960px,100% 100%,auto 900px!important;
+  background-repeat:no-repeat,repeat-y,repeat-y,no-repeat,no-repeat!important;
+  background-attachment:scroll!important;
+}
+/* Booking retains its existing photo treatment; page content remains opaque where needed. */
+html body #sbPublicMain #booking{background-color:transparent!important}
+@media(max-width:760px){
+  html body #sbPublicMain{
+    background-image:
+      radial-gradient(ellipse 95% 34% at 94% 25%,rgba(128,41,59,.23),transparent 78%),
+      radial-gradient(ellipse 85% 36% at 0% 70%,rgba(90,105,127,.21),transparent 80%),
+      linear-gradient(115deg,rgba(13,15,19,.89),rgba(26,27,33,.86) 50%,rgba(11,12,16,.95)),
+      url('/images/reflection-poster.webp')!important;
+    background-size:100% 760px,100% 760px,100% 100%,auto 650px!important;
+    background-repeat:repeat-y,repeat-y,no-repeat,no-repeat!important;
+  }
+}
+/* Honor contrast preferences without recolouring foreground controls. */
+@media(prefers-contrast:more){
+  html body #sbPublicMain{background-image:linear-gradient(130deg,#111216,#0c0d10)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+}
