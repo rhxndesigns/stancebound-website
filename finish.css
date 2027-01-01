@@ -9,7 +9,7 @@ html body #home #sbDrive{
   background:radial-gradient(ellipse at 12% 98%,#95142024,transparent 43%),#090a0b;
   border-bottom:1px solid #ffffff19;text-align:left;min-height:0
 }
-#home #sbDrive .sb-study{display:block;position:absolute;inset:0 0 0 34%;z-index:-1;background:linear-gradient(90deg,#090a0b 0%,transparent 56%),linear-gradient(0deg,#090a0ba6,transparent 40%),url(/images/detail.webp) center 50%/cover;opacity:1}
+#home #sbDrive .sb-study{display:block;position:absolute;inset:0 0 0 34%;z-index:-1;background:linear-gradient(90deg,#090a0b 0%,transparent 56%),linear-gradient(0deg,#090a0ba6,transparent 40%),url(/images/reflection-poster.webp) center 50%/cover;opacity:1}
 #home #sbDrive .sb-study>*,#home #sbDrive .sb-study::before,#home #sbDrive .sb-study::after,
 #home #sbDrive #home-tagline,#home #sbDrive #home-subtitle,#home .service-top .all-services{display:none!important}
 #home #sbDrive .sb-intro-copy{align-items:flex-start;text-align:left;width:min(52%,640px)}
@@ -42,7 +42,7 @@ html body #editor .admin-tabs .admin-tab.active{background:#212124!important;box
 html body #editor .admin-tab{letter-spacing:0!important;text-transform:none!important}
 @media(max-width:820px){
  html body #home #sbDrive{padding:42px 6% 36px!important;background:#090a0b}
- #home #sbDrive .sb-study{inset:0;background-image:linear-gradient(0deg,#090a0b 0%,#090a0bdb 38%,#07080930 100%),linear-gradient(90deg,#07080994,transparent),url(/images/detail.webp);background-position:center 47%}
+ #home #sbDrive .sb-study{inset:0;background-image:linear-gradient(0deg,#090a0b 0%,#090a0bdb 38%,#07080930 100%),linear-gradient(90deg,#07080994,transparent),url(/images/reflection-poster.webp);background-position:center 47%}
  #home #sbDrive .sb-intro-copy{width:100%}
  #home #sbDrive .sb-crest{width:184px;margin-bottom:86px}
  #home #sbDrive .sb-location{font-size:clamp(35px,8.8vw,50px);max-width:16ch}
@@ -58,7 +58,7 @@ html body #home #sbDrive .sb-study{translate:none;mask-image:none}
 html body .shell [hidden]{display:none!important}
 html body #home #sbDrive .drive-actions button{justify-content:center}
 html body .shell .card #payStatus{font-size:15px;line-height:1.5}
-@media(min-width:821px){#home #sbDrive .sb-study{background-image:linear-gradient(90deg,#090a0b 0%,#090a0bc4 19%,transparent 60%),linear-gradient(0deg,#090a0bb0,transparent 40%),url(/images/detail.webp)}}
+@media(min-width:821px){#home #sbDrive .sb-study{background-image:linear-gradient(90deg,#090a0b 0%,#090a0bc4 19%,transparent 60%),linear-gradient(0deg,#090a0bb0,transparent 40%),url(/images/reflection-poster.webp)}}
 html body #home #sbDrive{place-items:start}
 html body #home #sbDrive .sb-intro-copy{justify-self:start}
 html body .shell footer a{font-size:13px;letter-spacing:0;color:#ccc!important}

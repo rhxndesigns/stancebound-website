@@ -1,6 +1,6 @@
 (() => {
   const hero = document.querySelector('#sbDrive .sb-study');
-  if (!hero || location.search) return;
+  if (!hero || [...new URLSearchParams(location.search).keys()].some(k=>!['motion','v','version'].includes(k))) return;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const film = document.getElementById('sbFilm');
   const video = document.createElement('video');
@@ -8,7 +8,8 @@
   video.loop = true;
   video.playsInline = true;
   video.disablePictureInPicture = true;
-  video.preload = 'none';
+  video.preload = 'metadata';
+  video.poster = '/images/reflection-poster.webp';
   video.className = 'paint';
   const toggle = document.createElement('button');
   toggle.type = 'button';

@@ -8,7 +8,8 @@
   video.loop = true;
   video.playsInline = true;
   video.disablePictureInPicture = true;
-  video.preload = 'none';
+  video.preload = 'metadata';
+  video.poster = '/images/reflection-poster.webp';
   video.className = 'paint';
   const toggle = document.createElement('button');
   toggle.type = 'button';
