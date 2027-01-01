@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="referrer" content="no-referrer">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#050505">
@@ -66,16 +67,16 @@ footer{text-align:center;color:#555;font-size:8px;font-weight:800;letter-spacing
 @media(prefers-reduced-motion:reduce){.shell *{animation:none!important;transition:none!important}}
 
 </style>
-</head>
+<link rel="stylesheet" href="/finish.css"></head>
 <body>
 <div class="shell">
   <div class="top"><div class="brand">STANCEBOUND</div><div class="secure">SECURE PAYMENT</div></div>
   <main>
     <section class="card">
       <div id="pinView">
-        <div class="eyebrow">STANCEBOUND // PAYMENT TERMINAL</div>
-        <h1>SECURE<br>PAYMENT</h1>
-        <p class="lead">Enter the 4-digit payment PIN shown by STANCEBOUND to securely open your payment.</p>
+        <div class="eyebrow">Vehicle services</div>
+        <h1>Pay for your service</h1>
+        <p class="lead">Enter the four-digit PIN from STANCEBOUND to check the job and amount before paying.</p>
         <form id="pinForm" autocomplete="off">
           <div class="pin">
             <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="PIN digit 1">
@@ -84,11 +85,11 @@ footer{text-align:center;color:#555;font-size:8px;font-weight:800;letter-spacing
             <input inputmode="numeric" pattern="[0-9]*" maxlength="1" aria-label="PIN digit 4">
           </div>
           <button id="verifyBtn" class="btn" type="submit">VERIFY PAYMENT</button>
+          </form>
           <div id="status" class="status" aria-live="polite"></div>
-        </form>
       </div>
       <div id="detailsView" class="details">
-        <div class="eyebrow">PAYMENT VERIFIED</div>
+        <div class="eyebrow">PIN VERIFIED</div>
         <h1 id="hello" class="name">HELLO.</h1>
         <p class="thanks">Thank you for choosing STANCEBOUND.</p>
         <div class="rows">
@@ -113,7 +114,7 @@ footer{text-align:center;color:#555;font-size:8px;font-weight:800;letter-spacing
       </div>
     </section>
   </main>
-  <footer>CLEANER · HIGHER · FURTHER</footer>
+  <footer><a style="color:inherit" href="mailto:enquiries@stancebound.com">Payment help</a></footer>
 </div>
 
 <script src="https://js.stripe.com/v3/"></script>
@@ -131,7 +132,7 @@ const form=document.getElementById("pinForm");
 const btn=document.getElementById("verifyBtn");
 const status=document.getElementById("status");
 const STRIPE_PUBLISHABLE_KEY="pk_live_51UIxZRGSyw34b3iW7tEgVWZ4Jl1n0smOgWPWpNPnHTkG3HrpCHoBNX4jtyd0zltvHA0YQkgj7c6LWiwcJzEafyMF00LTy0YWRI";
-const stripe=window.Stripe(STRIPE_PUBLISHABLE_KEY);
+const stripe=window.Stripe?.(STRIPE_PUBLISHABLE_KEY);
 const payBtn=document.getElementById("payBtn");
 const payStatus=document.getElementById("payStatus");
 let stripeElements=null;
@@ -194,75 +195,99 @@ async function initialiseStripePayment(data){
     layout:"tabs",
     wallets:{applePay:"auto",googlePay:"auto"}
   });
+  const slow=setTimeout(()=>setPayStatus("Still loading the card form. Check your connection. No payment has been submitted."),15000);
+  paymentElement.on("loaderror",()=>{
+    clearTimeout(slow);
+    payBtn.disabled=true;
+    setPayStatus("The card form failed to load. Refresh the page or ask STANCEBOUND for help.",true);
+  });
+  paymentElement.on("ready",()=>{
+    clearTimeout(slow);
+    setPayStatus("");
+    payBtn.disabled=false;
+  });
   paymentElement.mount("#payment-element");
-
-  payBtn.disabled=false;
   payBtn.textContent=`PAY ${new Intl.NumberFormat("en-GB",{style:"currency",currency:(p.currency||"GBP").toUpperCase()}).format(Number(p.amount||0))}`;
 }
 
-function redirectHome(){ window.location.replace(HOME); }
 function setStatus(message,error=false){
-  status.textContent=message||"";
+  status.textContent=message;
   status.classList.toggle("error",error);
 }
 function clearPin(){
   inputs.forEach(i=>i.value="");
-  
+  inputs[0].focus();
+}
+function showResult(intent){
+  document.getElementById("pinView").hidden=true;
+  const view=document.getElementById("detailsView");
+  if(intent?.status==="succeeded"){
+    view.classList.remove("show");
+    document.getElementById("successAmount").textContent=new Intl.NumberFormat("en-GB",{
+      style:"currency",currency:intent.currency.toUpperCase()
+    }).format(intent.amount/100);
+    document.getElementById("successView").classList.add("show");
+    return;
+  }
+  view.classList.add("show");
+  view.querySelectorAll(".eyebrow,.thanks,.rows,.total,.pay-label,#payment-element,#payBtn").forEach(e=>e.hidden=true);
+  document.getElementById("hello").textContent="Payment status";
+  setPayStatus(intent?.status==="requires_payment_method" ?
+    "Payment did not complete. Open your payment link again to try another method." :
+    "Payment is awaiting confirmation. Please check with STANCEBOUND before paying again.");
+}
+
+// Bind once, even when the first PIN is correct.
 payBtn.addEventListener("click",async()=>{
-  if(!stripeElements||!verifiedPayment)return;
-
+  if(payBtn.disabled||!stripeElements||!verifiedPayment)return;
   payBtn.disabled=true;
-  payBtn.textContent="PROCESSING…";
-  setPayStatus("");
-
+  const label=payBtn.textContent;
+  payBtn.textContent="Processing…";
+  const slow=setTimeout(()=>setPayStatus("Still waiting for a response. Keep this page open and do not pay again."),20000);
+  let retry=false;
+  setPayStatus("Checking payment details…");
   try{
     const {error:submitError}=await stripeElements.submit();
     if(submitError){
-      setPayStatus(submitError.message||"Please check your payment details.",true);
+      retry=true;
+      setPayStatus(submitError.message||"Check the details above.",true);
       return;
     }
-
+    setPayStatus("Waiting for your bank. Complete any verification it requests.");
     const {error,paymentIntent}=await stripe.confirmPayment({
       elements:stripeElements,
-      confirmParams:{
-        return_url:"https://www.stancebound.com/pay/"
-      },
+      confirmParams:{return_url:HOME+"pay/"},
       redirect:"if_required"
     });
-
     if(error){
-      setPayStatus(error.message||"Payment could not be completed. Please try again.",true);
+      retry=["validation_error","card_error"].includes(error.type);
+      setPayStatus(retry ? error.message||"Check your payment details." :
+        "We could not confirm the payment. Check with STANCEBOUND before paying again.",true);
       return;
     }
-
-    if(paymentIntent?.status==="succeeded"){
-      const first=(verifiedPayment.customer?.first_name||"CUSTOMER").toUpperCase();
-      const formatted=new Intl.NumberFormat("en-GB",{
-        style:"currency",
-        currency:(verifiedPayment.currency||"GBP").toUpperCase()
-      }).format(Number(verifiedPayment.amount||0));
-
-      document.getElementById("detailsView").classList.remove("show");
-      document.getElementById("successHello").textContent=`THANK YOU, ${first}.`;
-      document.getElementById("successAmount").textContent=formatted;
-      document.getElementById("successView").classList.add("show");
-      return;
-    }
-
-    setPayStatus("Payment is being confirmed. Please keep this page open.",false);
-  }catch(err){
-    console.error(err);
-    setPayStatus("Payment could not be completed. Please try again.",true);
+    showResult(paymentIntent);
+  }catch{
+    setPayStatus("Connection interrupted. Check with STANCEBOUND before paying again.",true);
   }finally{
-    if(!document.getElementById("successView").classList.contains("show")){
-      payBtn.disabled=false;
-      const p=verifiedPayment||{};
-      payBtn.textContent=`PAY ${new Intl.NumberFormat("en-GB",{style:"currency",currency:(p.currency||"GBP").toUpperCase()}).format(Number(p.amount||0))}`;
-    }
+    clearTimeout(slow);
+    payBtn.disabled=!retry;
+    payBtn.textContent=retry?label:"Awaiting confirmation";
   }
 });
 
-inputs[0].focus();
+const secret=new URLSearchParams(location.search).get("payment_intent_client_secret");
+if(secret){
+  history.replaceState(null,"",location.pathname);
+  form.hidden=true;
+  setStatus("Checking your payment…");
+  try{
+    const {paymentIntent}=await stripe.retrievePaymentIntent(secret);
+    showResult(paymentIntent);
+  }catch{showResult(null)}
+}else if(!stripe){
+  btn.disabled=true;
+  inputs.forEach(i=>i.disabled=true);
+  setStatus("Stripe could not load. Check your connection and refresh this page.",true);
 }
 inputs.forEach((input,index)=>{
   input.addEventListener("input",()=>{
@@ -285,14 +310,19 @@ inputs.forEach((input,index)=>{
 
 form.addEventListener("submit",async e=>{
   e.preventDefault();
+  if(btn.disabled||verifiedPayment||secret)return;
   const pin=inputs.map(i=>i.value).join("");
   if(!/^\d{4}$/.test(pin)){ setStatus("Enter all four digits.",true); return; }
 
   btn.disabled=true; btn.textContent="VERIFYING…"; setStatus("");
 
   try{
-    const {data,error}=await supabase.functions.invoke("verify-payment-pin",{body:{pin}});
-    if(data?.code==="NO_ACTIVE_PAYMENT"){ redirectHome(); return; }
+    let {data,error}=await supabase.functions.invoke("verify-payment-pin",{body:{pin}});
+    if(error?.context?.json)data=await error.context.json().catch(()=>null);
+    if(data?.code==="NO_ACTIVE_PAYMENT"){
+      setStatus("No active payment. Ask STANCEBOUND for a new PIN.",true);
+      clearPin(); return;
+    }
     if(data?.code==="PAYMENT_LOCKED"){
       setStatus("This payment has been locked. Please speak to STANCEBOUND.",true);
       inputs.forEach(i=>i.disabled=true);
@@ -300,7 +330,7 @@ form.addEventListener("submit",async e=>{
     }
     if(error || !data?.success || !data?.verified){
       const remaining=data?.attempts_remaining;
-      setStatus(remaining!=null?`Incorrect PIN. ${remaining} attempt${remaining===1?"":"s"} remaining.`:"Incorrect payment PIN.",true);
+      setStatus(remaining!=null?`Incorrect PIN. ${remaining} attempt${remaining===1?"":"s"} remaining.`:"Could not verify the PIN. Please check with STANCEBOUND.",true);
       clearPin(); return;
     }
 
@@ -323,7 +353,7 @@ form.addEventListener("submit",async e=>{
     console.error(err);
     setStatus("Payment verification could not be completed. Please try again.",true);
   }finally{
-    if(!inputs[0].disabled){btn.disabled=false;btn.textContent="VERIFY PAYMENT";}
+    if(!inputs[0].disabled&&!verifiedPayment){btn.disabled=false;btn.textContent="VERIFY PAYMENT";}
   }
 });
 
