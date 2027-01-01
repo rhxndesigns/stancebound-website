@@ -64,3 +64,14 @@ html body #home #sbDrive .sb-intro-copy{justify-self:start}
 html body .shell footer a{font-size:13px;letter-spacing:0;color:#ccc!important}
 html body #usageChoice{display:flex;gap:9px;align-items:center;justify-content:center;font:500 13px/1.5 var(--copy);letter-spacing:0;text-transform:none;color:#ccc;margin:12px auto;cursor:pointer}
 #usageChoice input{width:18px;height:18px;accent-color:#ddd}
+
+/* First visit film */
+html:has(#sbFilm[open]){overflow:hidden!important}
+#sbFilm{position:fixed;inset:0;width:100%;height:100%;max-height:none;max-width:none;padding:0;margin:0;background:#000;color:white;border:0}
+#sbFilm::backdrop{background:black}
+#sbFilm video{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#sbFilm .film-controls{display:flex;position:absolute;inset:auto 0 max(18px,env(safe-area-inset-bottom)) 0;justify-content:center;gap:12px}
+#sbFilm button,#sbReplay:not([hidden]){font:600 14px/1.4 Manrope,system-ui,sans-serif!important;text-transform:none;letter-spacing:0;cursor:pointer;background:#101113de;color:white;border:1px solid #ffffff50;border-radius:7px;padding:12px 17px;min-height:46px}
+#sbFilm button:hover,#sbReplay:hover{border-color:#ff8289;box-shadow:0 0 20px #c7213026}
+#sbReplay:not([hidden]){margin:12px auto;display:block}
+#sbFilm:not([open]),#sbReplay[hidden]{display:none!important}
