@@ -34,6 +34,12 @@
   film.querySelector('#filmSkip').onclick = close;
   film.oncancel = close;
   video.onended = video.onerror = close;
+  // Give playback its own window after the initial download.
+  video.onplaying = () => {
+    if (!film.open) return;
+    clearTimeout(deadline);
+    deadline = setTimeout(close, 4800);
+  };
   sound.onclick = () => {
     if (video.muted) return play(true);
     video.muted = true;
