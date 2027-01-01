@@ -4,7 +4,7 @@
   film.id = 'sbFilm';
   film.setAttribute('aria-label', 'Stancebound introduction');
   film.innerHTML = `<video playsinline preload="none" disablepictureinpicture
-      aria-label="A chrome Stancebound crest reflected in wet black paint"></video>
+      aria-label="Mechanical shutters uncover a red inspection beam scanning from foam to a polished headlight"></video>
     <div class="film-controls">
       <button type="button" id="filmSkip">Skip intro</button>
     </div>`;
@@ -12,26 +12,42 @@
   if (!video.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"')) return;
   document.body.append(film);
   let deadline, attempt = 0;
-  // Follow media time, including buffering, so the handoff lands on the final note.
-  let frame;
+  // Prepare the matching last frame before the shutters move.
   const still = matchMedia('(prefers-reduced-motion: reduce)');
-  function blend() {
-    if (!film.open) return;
-    const progress = Math.min(1, Math.max(0, (video.currentTime - 1.92) / .94));
-    const ease = progress * progress * (3 - 2 * progress);
-    const mark = document.querySelector('#driveHeader .sb-brand i');
-    const target = mark?.getBoundingClientRect();
-    const width = mark && getComputedStyle(mark,'::after').opacity === '1'
-      ? parseFloat(getComputedStyle(mark,'::after').width) : target?.width;
-    const travel = !still.matches && target?.width && target.bottom > 0;
-    const x = travel ? target.left + width / 2 - innerWidth / 2 : 0;
-    const y = travel ? target.top + target.height / 2 - innerHeight / 2 : 0;
-    const endScale = travel ? Math.min(1, width / (Math.min(innerWidth,innerHeight)*.54)) : 1;
-    film.style.backgroundColor = 'rgba(0,0,0,' + (1 - Math.min(1, ease * 1.45)) + ')';
-    video.style.transform = 'translate3d(' + x*ease + 'px,' + y*ease + 'px,0) scale(' + (1-ease*(1-endScale)) + ')';
-    video.style.opacity = 1 - ease * ease;
-    film.querySelector('.film-controls').style.opacity = 1 - ease;
-    frame = requestAnimationFrame(blend);
+  const doors = document.createElement('div');
+  doors.className = 'grille';
+  doors.setAttribute('aria-hidden','true');
+  video.after(doors);
+  const plate = new Image();
+  let frame;
+  function buildDoors() {
+    if (doors.childElementCount) return;
+    plate.src = '/images/grille.webp';
+    plate.decode().catch(() => {});
+    for (let row = -3; row <= 3; row++) {
+      for (const side of [-1, 1]) {
+        const part = document.createElement('div');
+        const top = 640 + row * 192 - 96 - 55;
+        part.style.top = top / 12.8 + '%';
+        part.style.left = side < 0 ? '0' : '50%';
+        part.style.backgroundPosition = (side < 0 ? '0 ' : '100% ') + top / 10.3 + '%';
+        part.style.transformOrigin = side < 0 ? 'left' : 'right';
+        part.style.clipPath = side < 0
+          ? 'polygon(0 0,46% 0,100% 22%,100% 100%,46% 78%,0 78%)'
+          : 'polygon(0 22%,54% 0,100% 0,100% 78%,54% 78%,0 100%)';
+        part.style.setProperty('--exit', 'translateX(' + side*104 + '%) rotateY(' + side*44 + 'deg)');
+        part.style.animationDelay = (Math.abs(row)*46 + (side>0 ? 20 : 0)) + 'ms';
+        doors.append(part);
+      }
+    }
+  }
+  function reveal() {
+    if (!film.open || still.matches) return;
+    if (video.currentTime >= 2.15 && plate.naturalWidth) {
+      film.classList.add('opening');
+      return;
+    }
+    frame = requestAnimationFrame(reveal);
   }
   function close() {
     cancelAnimationFrame(frame);
@@ -39,17 +55,20 @@
     clearTimeout(deadline);
     video.pause();
     if (film.open) film.close();
+    film.classList.remove('opening');
+
   }
   async function play() {
     const current = ++attempt;
     clearTimeout(deadline);
     deadline = setTimeout(close, 5200);
     if (!film.open) film.showModal();
-    if (!video.src) video.src = '/Videos/stancebound-intro.mp4?v=studio2';
+    if (!video.src) video.src = '/Videos/stancebound-intro.mp4?v=drive3';
+    if (!still.matches) buildDoors();
     video.muted = false;
     video.currentTime = 0;
     cancelAnimationFrame(frame);
-    blend();
+    reveal();
     try {
       await video.play();
     } catch (error) {
@@ -92,8 +111,8 @@
       navigator.connection?.saveData || navigator.userActivation?.hasBeenActive || window.scrollY > 0) return;
   try {
     if (document.referrer && new URL(document.referrer).origin === location.origin) return;
-    if (sessionStorage.getItem('sbStudioSeen')) return;
-    sessionStorage.setItem('sbStudioSeen', '1');
+    if (sessionStorage.getItem('sbGrilleSeen')) return;
+    sessionStorage.setItem('sbGrilleSeen', '1');
   } catch { return; }
   play();
 })();
