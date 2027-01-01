@@ -68,10 +68,49 @@ html body #usageChoice{display:flex;gap:9px;align-items:center;justify-content:c
 /* First visit film */
 html:has(#sbFilm[open]){overflow:hidden!important}
 #sbFilm{position:fixed;inset:0;width:100%;height:100%;max-height:none;max-width:none;padding:0;margin:0;background:#000;color:white;border:0}
-#sbFilm::backdrop{background:black}
-#sbFilm video{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#sbFilm::backdrop{background:transparent}
+#sbFilm video{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);will-change:opacity,transform}
 #sbFilm .film-controls{display:flex;position:absolute;inset:auto 0 max(18px,env(safe-area-inset-bottom)) 0;justify-content:center;gap:12px}
 #sbFilm button,#sbReplay:not([hidden]){font:600 14px/1.4 Manrope,system-ui,sans-serif!important;text-transform:none;letter-spacing:0;cursor:pointer;background:#101113de;color:white;border:1px solid #ffffff50;border-radius:7px;padding:12px 17px;min-height:46px}
 #sbFilm button:hover,#sbReplay:hover{border-color:#ff8289;box-shadow:0 0 20px #c7213026}
 #sbReplay:not([hidden]){margin:12px auto;display:block}
 #sbFilm:not([open]),#sbReplay[hidden]{display:none!important}
+
+#sbFilm video{width:min(100vw,100dvh);height:min(100vw,100dvh);margin:auto}
+#sbGuide{position:fixed;left:clamp(12px,2vw,32px);bottom:auto;z-index:1001;display:flex;align-items:center;gap:6px;color:#fff;font:600 14px/1.4 Manrope,system-ui,sans-serif}
+#sbGuide[hidden],#sbGuide [hidden],body:has(#sbFilm[open],#sbHub[aria-expanded=true],[aria-modal=true][aria-hidden=false],dialog[open]) #sbGuide{display:none!important}
+#sbGuide :is(button,a){display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 12px;cursor:pointer;background:transparent;border:0;border-radius:8px;box-shadow:none;font:inherit;letter-spacing:0;text-transform:none;color:inherit;text-decoration:none}
+#sbGuide .pilot{width:58px;height:60px;padding:0;filter:drop-shadow(0 5px 7px #000a)}
+#sbGuide .pilot svg{width:100%;height:100%;overflow:visible}
+#sbGuide :is(.greeting,#pilotLinks){background:#141518fa;border:1px solid #ffffff36;box-shadow:0 12px 36px #0009;border-radius:14px}
+#sbGuide .greeting,#pilotLinks>div{display:flex;align-items:center;justify-content:space-between}
+#sbGuide #pilotLinks{position:absolute;top:calc(100% + 8px);left:0;width:min(290px,calc(100vw - 30px));max-height:calc(100dvh - 195px);overflow:auto;overscroll-behavior:contain;padding:9px;text-align:left}
+#pilotLinks strong{padding-left:12px;font-size:18px}
+#sbGuide #pilotLinks>:is(button,a){width:100%;justify-content:space-between;border-top:1px solid #ffffff12;border-radius:0;min-height:46px}
+#sbGuide #pilotLinks :is([data-go],a)::after{content:"↗";color:#ff9299}
+#sbGuide #pilotLinks button[data-dismiss]{color:#c3c4cb;font-size:12px}
+#sbGuide :is([data-close],.greeting [data-dismiss]){width:42px;font-size:22px;color:#c3c4cb}
+#sbGuide :is(button:not(.pilot),a):hover{background:#ffffff12}
+@media(max-width:950px),(pointer:coarse){
+ #sbGuide .pilot{width:48px;height:50px}
+}
+@media(max-height:460px){#sbGuide{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ #sbGuide .pilot{animation:pitArrival .46s cubic-bezier(.17,.8,.42,1.3) both}
+ #sbGuide .wave{transform-origin:78px 77px;animation:pitWave .38s .45s 4 alternate ease-in-out}
+ #sbGuide .blink{transform-origin:56px 47px;animation:pitBlink 3.6s 1s 1}
+ #sbGuide .visor{transform-origin:49px 75px;transition:transform .24s}
+ #sbGuide .pilot:is(:hover,[aria-expanded=true]) .visor{transform:rotate(8deg)}
+ #sbGuide .greeting{animation:pitArrival .32s .35s backwards}
+}
+@keyframes pitArrival{from{opacity:0;transform:translateY(12px) scale(.84)}to{opacity:1;transform:none}}
+@keyframes pitWave{from{transform:rotate(-10deg)}to{transform:rotate(24deg)}}
+@keyframes pitBlink{0%,42%,48%,100%{transform:scaleY(1)}45%{transform:scaleY(.09)}}
+
+#sbGuide .greeting{position:absolute;top:calc(100% + 8px);left:-24px;white-space:nowrap}
+body:has(#sbGuide:not([hidden])) #driveHeader .sb-brand i::before{opacity:0}
+body:has(#sbGuide:not([hidden])) #driveHeader .sb-brand i::after{opacity:1;transform:none}
+@media(max-width:375px){
+ body:has(#sbGuide:not([hidden])) #driveHeader .sb-brand{width:85px!important}
+ #sbGuide .pilot{width:44px;height:46px}
+}
