@@ -4,7 +4,7 @@
   film.id = 'sbFilm';
   film.setAttribute('aria-label', 'Stancebound introduction');
   film.innerHTML = `<video playsinline preload="none" disablepictureinpicture
-      aria-label="Mechanical shutters uncover a red inspection beam scanning from foam to a polished headlight"></video>
+      aria-label="Metal shutters unlock around a spinning turbine and a glowing red iris"></video>
     <div class="film-controls">
       <button type="button" id="filmSkip">Skip intro</button>
     </div>`;
@@ -22,7 +22,7 @@
   let frame;
   function buildDoors() {
     if (doors.childElementCount) return;
-    plate.src = '/images/grille.webp';
+    plate.src = '/images/grille.webp?v=iris4';
     plate.decode().catch(() => {});
     for (let row = -3; row <= 3; row++) {
       for (const side of [-1, 1]) {
@@ -63,7 +63,7 @@
     clearTimeout(deadline);
     deadline = setTimeout(close, 5200);
     if (!film.open) film.showModal();
-    if (!video.src) video.src = '/Videos/stancebound-intro.mp4?v=drive3';
+    if (!video.src) video.src = '/Videos/stancebound-intro.mp4?v=iris4';
     if (!still.matches) buildDoors();
     video.muted = false;
     video.currentTime = 0;
@@ -85,12 +85,21 @@
   }
   film.querySelector('#filmSkip').onclick = close;
   film.oncancel = close;
-  video.onended = video.onerror = close;
+  video.onerror = close;
+  video.onended = () => {
+    // Let the last pair of panels clear the page even on a slow display.
+    const current = attempt;
+    const active = doors.getAnimations?.({subtree:true}) || [];
+    if (!active.length) return close();
+    Promise.allSettled(active.map(a => a.finished)).then(() => {
+      if (attempt === current) close();
+    });
+  };
   // Give playback its own window after the initial download.
-  video.onplaying = () => {
+  video.onplaying = video.ontimeupdate = () => {
     if (!film.open) return;
     clearTimeout(deadline);
-    deadline = setTimeout(close, 4800);
+    deadline = setTimeout(close, 3500);
   };
   function enableReplay() {
     const replay = document.getElementById('sbReplay');
@@ -111,8 +120,8 @@
       navigator.connection?.saveData || navigator.userActivation?.hasBeenActive || window.scrollY > 0) return;
   try {
     if (document.referrer && new URL(document.referrer).origin === location.origin) return;
-    if (sessionStorage.getItem('sbGrilleSeen')) return;
-    sessionStorage.setItem('sbGrilleSeen', '1');
+    if (sessionStorage.getItem('sbIrisSeen')) return;
+    sessionStorage.setItem('sbIrisSeen', '1');
   } catch { return; }
   play();
 })();

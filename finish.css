@@ -80,50 +80,12 @@ html:has(#sbFilm[open]){overflow:hidden!important}
 #sbFilm .grille{position:absolute;inset:50% auto auto 50%;width:max(100vw,100vh);width:max(100vw,100dvh);aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
 #sbFilm .grille{visibility:hidden}
 #sbFilm.opening .grille{visibility:visible}
-#sbFilm .grille>div{position:absolute;width:50%;height:19.53125%;background:url('/images/grille.webp') no-repeat;background-size:200% 512%}
+#sbFilm .grille>div{position:absolute;width:50%;height:19.53125%;background:url('/images/grille.webp?v=iris4') no-repeat;background-size:200% 512%}
 #sbFilm.opening .grille>div{animation:slideGrille .58s cubic-bezier(.42,0,.58,1) both}
 @keyframes slideGrille{from{transform:translateX(0) rotateY(0)}to{transform:var(--exit)}}
 #sbFilm.opening{background:transparent}
 #sbFilm.opening video{opacity:0}
 #sbFilm.opening .film-controls{opacity:0;pointer-events:none}
-#sbGuide{position:fixed;left:clamp(12px,2vw,32px);bottom:auto;z-index:1001;display:flex;align-items:center;gap:6px;color:#fff;font:600 14px/1.4 Manrope,system-ui,sans-serif}
-#sbGuide[hidden],#sbGuide [hidden],body:has(#sbFilm[open],#sbHub[aria-expanded=true],[aria-modal=true][aria-hidden=false],dialog[open]) #sbGuide{display:none!important}
-#sbGuide :is(button,a){display:flex;align-items:center;justify-content:center;min-height:42px;padding:0 12px;cursor:pointer;background:transparent;border:0;border-radius:8px;box-shadow:none;font:inherit;letter-spacing:0;text-transform:none;color:inherit;text-decoration:none}
-#sbGuide .pilot{width:58px;height:60px;padding:0;filter:drop-shadow(0 5px 7px #000a)}
-#sbGuide .pilot svg{width:100%;height:100%;overflow:visible}
-#sbGuide :is(.greeting,#pilotLinks){background:#141518fa;border:1px solid #ffffff36;box-shadow:0 12px 36px #0009;border-radius:14px}
-#sbGuide .greeting,#pilotLinks>div{display:flex;align-items:center;justify-content:space-between}
-#sbGuide #pilotLinks{position:absolute;top:calc(100% + 8px);left:0;width:min(290px,calc(100vw - 30px));max-height:calc(100dvh - 195px);overflow:auto;overscroll-behavior:contain;padding:9px;text-align:left}
-#pilotLinks strong{padding-left:12px;font-size:18px}
-#sbGuide #pilotLinks>:is(button,a){width:100%;justify-content:space-between;border-top:1px solid #ffffff12;border-radius:0;min-height:46px}
-#sbGuide #pilotLinks :is([data-go],a)::after{content:"↗";color:#ff9299}
-#sbGuide #pilotLinks button[data-dismiss]{color:#c3c4cb;font-size:12px}
-#sbGuide :is([data-close],.greeting [data-dismiss]){width:42px;font-size:22px;color:#c3c4cb}
-#sbGuide :is(button:not(.pilot),a):hover{background:#ffffff12}
-@media(max-width:950px),(pointer:coarse){
- #sbGuide .pilot{width:48px;height:50px}
-}
-@media(max-height:460px){#sbGuide{display:none}}
-@media(prefers-reduced-motion:no-preference){
- #sbGuide .pilot{animation:pitArrival .46s cubic-bezier(.17,.8,.42,1.3) both}
- #sbGuide .wave{transform-origin:78px 77px;animation:pitWave .38s .45s 4 alternate ease-in-out}
- #sbGuide .blink{transform-origin:56px 47px;animation:pitBlink 3.6s 1s 1}
- #sbGuide .visor{transform-origin:49px 75px;transition:transform .24s}
- #sbGuide .pilot:is(:hover,[aria-expanded=true]) .visor{transform:rotate(8deg)}
- #sbGuide .greeting{animation:pitArrival .32s .35s backwards}
-}
-@keyframes pitArrival{from{opacity:0;transform:translateY(12px) scale(.84)}to{opacity:1;transform:none}}
-@keyframes pitWave{from{transform:rotate(-10deg)}to{transform:rotate(24deg)}}
-@keyframes pitBlink{0%,42%,48%,100%{transform:scaleY(1)}45%{transform:scaleY(.09)}}
-
-#sbGuide .greeting{position:absolute;top:calc(100% + 8px);left:-24px;white-space:nowrap}
-body:has(#sbGuide:not([hidden])) #driveHeader .sb-brand i::before{opacity:0}
-body:has(#sbGuide:not([hidden])) #driveHeader .sb-brand i::after{opacity:1;transform:none}
-@media(max-width:375px){
- body:has(#sbGuide:not([hidden])) #driveHeader .sb-brand{width:85px!important}
- #sbGuide .pilot{width:44px;height:46px}
-}
-
 /* Light moving across the paint, with the original still as fallback. */
 #home #sbDrive .sb-study .paint{display:block!important;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 47%;opacity:0}
 #home #sbDrive .sb-study.paint-ready .paint{opacity:1}
@@ -138,3 +100,61 @@ body:has(#sbGuide:not([hidden])) #driveHeader .sb-brand i::after{opacity:1;trans
 @media(min-width:821px){
  #home #sbDrive .sb-study.paint-ready{mask-image:linear-gradient(90deg,transparent,#000 24%)}
 }
+
+/* Driver and the lip of the quick navigation bar */
+#sbGuide{
+  --span:88px;position:fixed;left:20px;bottom:16px;z-index:1101;
+  width:var(--span);height:calc(var(--span)*.776);font:600 14px/1.4 Manrope,system-ui,sans-serif;
+  color:white;isolation:isolate;pointer-events:none
+}
+#sbGuide.docked{--span:clamp(58px,16vw,70px);left:6px}
+#sbGuide[hidden],#sbGuide [hidden],body:has(#sbFilm[open],#sbHub[aria-expanded=true],[aria-modal=true][aria-hidden=false],dialog[open],#sbDock.is-open) #sbGuide{display:none!important}
+#sbGuide :is(button,.greeting,#pilotLinks){pointer-events:auto}
+#sbGuide button{appearance:none;display:flex;align-items:center;justify-content:center;background:none;border:0;box-shadow:none;min-height:40px;color:inherit;text-transform:none;letter-spacing:0;font:inherit;padding:0;cursor:pointer}
+#sbGuide .pilot{position:absolute;inset:0;width:100%;height:100%;padding:0;filter:drop-shadow(0 3px 4px #0008)}
+#sbGuide .pilot svg{position:absolute;inset:0 auto auto 0;width:100%;height:auto;overflow:visible;pointer-events:none}
+#sbGuide:not(.docked)::before{content:"";position:absolute;inset:100% -6px auto;height:12px;background:linear-gradient(#575a60,#1e2026 23%,#070809 80%);border-radius:2px 2px 8px 8px;border-top:1px solid #a0a2a5;box-shadow:0 5px 14px #0009}
+#sbGuide:not(.docked)::after{content:"";position:absolute;top:calc(100% + 4px);left:35%;width:30%;height:2px;background:#ff344c;box-shadow:0 0 8px #ef001c}
+#sbGuide :is(.greeting,#pilotLinks){
+  position:absolute;background:linear-gradient(132deg,#292b30 0,#121317 58%,#191719);
+  border:1px solid #ffffff38;box-shadow:0 10px 30px #0009,inset 0 1px #fff1;
+  border-radius:15px 15px 15px 3px;overflow:hidden
+}
+#sbGuide .greeting{display:flex;align-items:center;bottom:31px;left:calc(100% + 6px);white-space:nowrap;font-size:13px}
+#sbGuide .greeting [data-open]{padding:0 1px 0 13px}
+#sbGuide :is([data-close],.greeting [data-dismiss]){width:40px;font-size:21px;color:#c7c9cd}
+#sbGuide #pilotLinks{bottom:calc(100% + 10px);left:2px;width:min(278px,calc(100vw - 32px));max-height:calc(100dvh - 170px);overflow-y:auto;overscroll-behavior:contain;padding:3px 12px 0}
+#sbGuide #pilotLinks::before{content:"";position:absolute;left:20px;right:20px;height:2px;top:0;background:linear-gradient(90deg,#ff374f 0 23%,#ff374f44 23% 28%,transparent 28%)}
+#pilotLinks .pit-head{display:flex;align-items:center;justify-content:space-between;padding-left:5px;letter-spacing:.015em;font-size:15px}
+#pilotLinks .pit-head span::before{content:"";display:inline-block;width:14px;height:10px;margin-right:9px;transform:skew(-24deg);background:repeating-linear-gradient(90deg,#ff4b60 0 3px,transparent 3px 5px)}
+#pilotLinks .pit-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:3px}
+#sbGuide .pit-actions button{font-size:13px;flex-direction:column;gap:7px;padding:12px 0;background:linear-gradient(#303237,#1d1f24);border:1px solid #ffffff21;border-radius:9px}
+#pilotLinks svg{fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px}
+#sbGuide .pit-actions button:is(:hover,:focus-visible){background:#41232b;border-color:#e15364}
+#sbGuide #pilotLinks [data-dismiss]{font-size:12px;color:#c5c6c9;margin:auto}
+#sbGuide :is([data-close],[data-dismiss]):hover{color:white;text-decoration:underline}
+@media(prefers-reduced-motion:no-preference){
+ #sbGuide .grip{animation:pitGrab .42s cubic-bezier(.2,.68,.34,1) both}
+ #sbGuide .grip.right{animation-delay:.19s}
+ #sbGuide .climb{animation:pitClimb .92s .39s cubic-bezier(.18,.66,.4,1) both}
+ #sbGuide .lean{transform-origin:56px 84px;transition:transform .26s ease}
+ #sbGuide .blink{transform-origin:56px 47px;animation:pitBlink 5.3s 1.3s infinite;transition:translate .22s}
+ #sbGuide[data-look=down] .lean{transform:translateY(19px) rotate(-7deg)}
+ #sbGuide[data-look=down] .blink{translate:0 3px}
+ #sbGuide[data-look=up] .lean{transform:translateY(-4px) rotate(5deg)}
+ #sbGuide[data-look=up] .blink{translate:0 -3px}
+ #sbGuide .pilot:is(:hover,[aria-expanded=true]) .lean{transform:rotate(7deg) translateY(-3px)}
+ #sbGuide .pilot[aria-expanded=true] .blink{translate:3px -4px}
+ #sbGuide .greeting{animation:pitBox .32s 1.22s backwards}
+ #sbGuide #pilotLinks{animation:pitBox .22s both}
+}
+@media(max-width:640px){
+ #sbGuide .pilot:focus-visible{outline-offset:0!important}
+ #sbGuide.docked .greeting{bottom:calc(100% + 19px);left:0}
+ #sbGuide.docked .greeting:after{content:"";position:absolute;bottom:0;left:0;width:38px;height:2px;background:#ef3548}
+ body:has(#sbGuide.docked:not([hidden])) #drive-services button:first-child .tile-title{padding-left:38px}
+}
+@keyframes pitGrab{0%{transform:translateY(16px);opacity:0}35%{opacity:1}65%{transform:translateY(-7px)}100%{transform:translateY(0)}}
+@keyframes pitClimb{0%{transform:translateY(94px)}41%{transform:translateY(34px)}57%{transform:translateY(37px)}84%{transform:translateY(-5px)}100%{transform:translateY(0)}}
+@keyframes pitBlink{0%,24%,29%,91%,96%,100%{transform:scaleY(1)}26%,93%{transform:scaleY(.07)}}
+@keyframes pitBox{from{opacity:0;transform:translate(-4px,7px) scale(.94);transform-origin:left bottom}to{opacity:1;transform:none}}
