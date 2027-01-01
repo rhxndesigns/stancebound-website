@@ -73,6 +73,14 @@
 
 <style>
 
+#sbDinoAdminPage .sb-dino-admin-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:16px 0;line-height:1.5}
+#sbDinoAdminPage .sb-dino-admin-controls button{min-height:44px;padding:9px 16px;width:auto;border:1px solid rgba(255,255,255,.22);border-radius:12px;color:inherit;background:rgba(255,255,255,.08);cursor:pointer}
+#sbDinoAdminPage .sb-dino-admin-controls button:disabled{opacity:.45;cursor:default}
+#sbDinoAdminPage .sb-dino-admin-entry{border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:16px;margin:10px 0;background:rgba(255,255,255,.035)}
+#sbDinoAdminPage .sb-dino-admin-meta{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:inherit;opacity:.82}
+#sbDinoAdminPage .sb-dino-admin-label{font-size:13px;font-weight:bold;display:block;margin:14px 0 5px}
+#sbDinoAdminPage .sb-dino-admin-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;line-height:1.55}
+
 :root {
   color-scheme: dark;
 }
@@ -2013,6 +2021,7 @@ if(!data?.success)throw new Error(data?.error||'Booking saved, but the confirmat
 <button type="button" class="admin-tab" data-admin-target="orders" data-jump-label="Shop orders"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3Zm4 3V7a4 4 0 0 1 8 0v3"/></svg>Shop orders</button>
 <button type="button" class="admin-tab" data-admin-target="analytics" data-jump-label="Analytics"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M8 16V9m5 7V6m5 10v-4"/></svg>Analytics</button>
 <div class="admin-group">Website</div>
+<button type="button" class="admin-tab" data-admin-target="dino" data-jump-label="Dino Conversations"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8 8 0 0 0 0-10H4a8 8 0 0 0 0 10v5l5-5h11Z"/><path d="M8 10h8"/></svg>Dino Conversations</button>
 <button type="button" class="admin-tab" data-admin-target="photos" data-jump-label="Photography"><svg class="sb-ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M4 17q0-3 3-3h7l4-6h12l4 6h7q3 0 3 3v19q0 3-3 3H7q-3 0-3-3ZM35 19h4"/><circle cx="24" cy="26" r="8.5"/><path stroke="var(--red)" d="M19 26a5 5 0 0 1 5-5M7 10h4"/></svg>Photography</button>
 <button type="button" class="admin-tab" data-admin-target="text" data-jump-label="Website content"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 21 1-5L17 3l4 4L8 20ZM14 6l4 4"/></svg>Website content</button>
 <button type="button" class="admin-tab" data-admin-target="siteupdates" data-jump-label="Website updates"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg>Website updates</button>
@@ -2109,6 +2118,24 @@ if(!data?.success)throw new Error(data?.error||'Booking saved, but the confirmat
   </section>
   </div><!-- sb-personal-shortcuts-v1 --><section class="sb-personal-shortcuts" aria-label="Personal shortcuts"><div class="sb-personal-shortcuts-head"><span class="sb-personal-shortcuts-title">Personal / Quick access</span></div><div class="sb-personal-shortcuts-grid"><a class="sb-personal-link" href="#weightloss" data-jump="weightloss"><span class="sb-personal-link-icon" aria-hidden="true">⚖</span><span class="sb-personal-link-text"><strong>Weight Loss Tracker</strong><small>Daily keto log, nutrition and weight</small></span><span class="sb-personal-link-arrow" aria-hidden="true">↗</span></a><a class="sb-personal-link" href="/Christmas/"><span class="sb-personal-link-icon" aria-hidden="true">🎄</span><span class="sb-personal-link-text"><strong>Christmas List</strong><small>Your private Christmas planner</small></span><span class="sb-personal-link-arrow" aria-hidden="true">↗</span></a></div></section></div>
 
+
+<div class="admin-page" data-admin-page="dino" id="sbDinoAdminPage">
+  <section class="panel">
+    <div class="admin-kicker">Website / Dino assistant</div>
+    <h2>Dino Conversations</h2>
+    <p class="help">Review questions visitors asked Dino and the replies they received. Logged exchanges are retained for up to 30 days. Local or offline replies may not appear.</p>
+    <div class="sb-dino-admin-controls">
+      <button type="button" class="btn" id="sbDinoRefresh">Refresh</button>
+      <span id="sbDinoStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="sbDinoRows"></div>
+    <div class="sb-dino-admin-controls" aria-label="Conversation pages">
+      <button type="button" class="btn" id="sbDinoPrev" disabled>Previous</button>
+      <span id="sbDinoPageNumber">Page 1</span>
+      <button type="button" class="btn" id="sbDinoNext" disabled>Next</button>
+    </div>
+  </section>
+</div>
 
 <div class="admin-page" data-admin-page="analytics">
     <div class="panel analytics-panel">
@@ -2515,6 +2542,7 @@ Save Changes
       <button type="button" data-sheet-target="photos"><strong>Media</strong><small>Website photography & images</small></button>
       <button type="button" data-sheet-target="text"><strong>Content</strong><small>Headings, copy & services</small></button>
       <button type="button" data-sheet-target="analytics"><strong>Analytics</strong><small>Traffic & customer journey</small></button>
+      <button type="button" data-sheet-target="dino"><strong>Dino Conversations</strong><small>Visitor questions & replies</small></button>
       <button type="button" data-sheet-target="orders"><strong>Shop</strong><small>Products & paid orders</small></button>
     </div>
     <div class="sheet-section-label">BUSINESS</div>
@@ -2559,6 +2587,76 @@ const fields =
 
 const adminTabs = [...document.querySelectorAll('.admin-tab')];
 const adminPages = [...document.querySelectorAll('.admin-page')];
+
+// Read-only Dino inbox. Database RLS restricts access to the existing verified admin.
+(()=>{
+  const pane=document.querySelector('#sbDinoAdminPage');
+  if(!pane)return;
+  const get=id=>document.getElementById(id);
+  const rows=get('sbDinoRows'),status=get('sbDinoStatus'),label=get('sbDinoPageNumber');
+  const refresh=get('sbDinoRefresh'),prev=get('sbDinoPrev'),next=get('sbDinoNext');
+  const pageSize=25;
+  let page=0,request=0,wasVisible=false;
+  const visible=()=>pane.classList.contains('active')&&document.documentElement.classList.contains('sb-admin-authorized')&&!editor.classList.contains('hidden');
+  function element(tag,cls,content){
+    const el=document.createElement(tag);
+    if(cls)el.className=cls;
+    if(content!==undefined)el.textContent=String(content);
+    return el;
+  }
+  function clear(){
+    request++;page=0;rows.replaceChildren();status.textContent='';label.textContent='Page 1';
+    prev.disabled=true;next.disabled=true;refresh.disabled=false;
+  }
+  async function loadPage(target=0){
+    if(!visible())return;
+    const token=++request;
+    const current=()=>token===request&&visible();
+    refresh.disabled=true;prev.disabled=true;next.disabled=true;
+    rows.replaceChildren();status.textContent='Loading Dino conversations…';
+    try{
+      const {data:auth,error:authError}=await supabase.auth.getSession();
+      if(!current())return;
+      if(authError||!auth?.session)throw Error('Not signed in');
+      const {data,error}=await supabase.from('sb_dino_chats').select('id,created_at,question,answer,source').order('created_at',{ascending:false}).order('id',{ascending:false}).range(target*pageSize,target*pageSize+pageSize);
+      if(!current())return;
+      if(error||!Array.isArray(data))throw Error('Could not load');
+      page=target;label.textContent='Page '+(page+1);
+      const sources={faq:'FAQ reply',ai:'AI reply',fallback:'Fallback reply'};
+      for(const row of data.slice(0,pageSize)){
+        const card=element('article','sb-dino-admin-entry');
+        const meta=element('div','sb-dino-admin-meta');
+        const created=new Date(row.created_at);
+        const date=Number.isNaN(created.getTime())?'Date unavailable':created.toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/London'});
+        meta.append(element('span','',date),element('span','',Object.prototype.hasOwnProperty.call(sources,row.source)?sources[row.source]:'Reply'));
+        card.append(meta,element('strong','sb-dino-admin-label','Visitor'),element('p','sb-dino-admin-text',row.question??''),element('strong','sb-dino-admin-label','Dino'),element('p','sb-dino-admin-text',row.answer??''));
+        rows.append(card);
+      }
+      const count=Math.min(data.length,pageSize);
+      status.textContent=count?'Showing '+(page*pageSize+1)+'–'+(page*pageSize+count):page?'No more conversations. Go back one page.':'No conversations logged yet.';
+      prev.disabled=page===0;next.disabled=data.length<=pageSize;
+    }catch{
+      if(!current())return;
+      status.textContent='Could not load conversations. Check your connection or sign in again, then refresh.';
+      prev.disabled=page===0;
+    }finally{
+      if(current())refresh.disabled=false;
+    }
+  }
+  refresh.addEventListener('click',()=>loadPage(0));
+  prev.addEventListener('click',()=>loadPage(Math.max(0,page-1)));
+  next.addEventListener('click',()=>loadPage(page+1));
+  function sync(){
+    const on=visible();
+    if(on===wasVisible)return;
+    wasVisible=on;
+    if(on)loadPage(0);else clear();
+  }
+  const observer=new MutationObserver(sync);
+  for(const el of [pane,editor,document.documentElement])observer.observe(el,{attributes:true,attributeFilter:['class']});
+  sync();
+})();
+
 
 let cachedEnquiries = [];
 const pendingConfirmationCache = new Map();
