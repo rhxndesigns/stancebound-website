@@ -1,0 +1,160 @@
+/* STANCEBOUND / SMOKED GLASS — PUBLIC SURFACES ONLY.
+   No layout, route, animation, pricing, account or booking behaviour is changed.
+   Existing automotive art remains real; no additional video or animation. */
+html body #sbPublicMain,html body #sbQuoteOverlay,html body #driveHeader,html body #sbDock:is([data-site="main"],[data-site="headlight-restoration"],[data-site="mobile-valeting-llanelli"],[data-site="areas-covered"]){
+  --sb-glass:linear-gradient(145deg,rgba(49,50,55,.72),rgba(15,16,19,.79) 48%,rgba(10,11,14,.86));
+  --sb-glass-strong:linear-gradient(145deg,rgba(37,39,44,.91),rgba(13,15,18,.95));
+  --sb-glass-edge:rgba(232,236,243,.22);
+  --sb-glass-shadow:0 14px 35px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.03);
+  --sb-glass-blur:18px;
+}
+/* Float the existing nav chrome visually without moving its tap zones or mascot anchor. */
+html body #driveHeader{
+  background:linear-gradient(130deg,rgba(26,28,32,.85),rgba(7,8,10,.82))!important;
+  border-bottom:1px solid rgba(239,243,248,.20)!important;
+  box-shadow:0 8px 24px #0006,inset 0 1px 0 #ffffff12!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.18);backdrop-filter:blur(22px) saturate(1.18)
+}
+html body #driveHeader #navigation button{
+  border-radius:999px; background:rgba(232,236,243,.045);border-color:rgba(232,236,243,.12)
+}
+html body #driveHeader #navigation button:is(.active,[aria-current=true],[aria-current=page]){
+  background:rgba(229,46,66,.18);border-color:#fa657976;color:#fff;
+}
+html body #sbDock:is([data-site="main"],[data-site="headlight-restoration"],[data-site="mobile-valeting-llanelli"],[data-site="areas-covered"]) .sb-strip{
+  background:linear-gradient(130deg,rgba(43,45,51,.84),rgba(12,14,17,.88) 68%,rgba(25,17,22,.90))!important;
+  border-color:#e8ecf333!important;box-shadow:0 -7px 26px #0006,inset 0 1px 0 #ffffff25!important;
+  -webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);
+}
+html body #sbDock:is([data-site="main"],[data-site="headlight-restoration"],[data-site="mobile-valeting-llanelli"],[data-site="areas-covered"]) .sb-hub-rim{
+  background:radial-gradient(circle at 30% 20%,#ffffff37,transparent 55%),linear-gradient(135deg,#40434b,#14171c 58%,#200e14)!important;
+  box-shadow:inset 0 1px 0 #ffffff35,0 5px 19px #0009;
+}
+html body #sbDock:is([data-site="main"],[data-site="headlight-restoration"],[data-site="mobile-valeting-llanelli"],[data-site="areas-covered"]) #sbWheel .sb-slice span{
+  background:linear-gradient(140deg,#34363dd9,#101116e8)!important;
+  border-color:rgba(235,240,250,.22)!important;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
+}
+html body #sbGuide :is(.greeting,#pilotLinks){
+  background:linear-gradient(140deg,rgba(44,46,52,.92),rgba(15,17,20,.94));border-color:#e5e8ef3b;
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)
+}
+/* Cards have real car-photo context behind them, not an invented scene. */
+html body #sbPublicMain #home .service-line{
+  background:linear-gradient(100deg,rgba(5,6,8,.88),rgba(8,9,12,.66) 60%,rgba(6,7,9,.76)),url('/images/reflection-poster.webp') center 51%/cover no-repeat;
+  border-radius:18px;
+}
+html body #sbPublicMain #home #drive-services button,
+html body #sbPublicMain :is(.sb-service-directory-card,.service-card,.home-feature-compact,.home-final-compact){
+  background:var(--sb-glass)!important;
+  border:1px solid var(--sb-glass-edge)!important;
+  border-radius:14px!important;
+  box-shadow:var(--sb-glass-shadow)!important;
+  -webkit-backdrop-filter:blur(var(--sb-glass-blur)) saturate(1.18);backdrop-filter:blur(var(--sb-glass-blur)) saturate(1.18);
+}
+html body #sbPublicMain #home #drive-services button.sb-hoverfx{
+  background:radial-gradient(ellipse 170px 110px at var(--mx) var(--my),#ff435a28,transparent),var(--sb-glass)!important
+}
+html body #sbPublicMain #home #drive-services button:is(:hover,:focus-visible),
+html body #sbPublicMain :is(.sb-service-directory-card,.service-card):is(:hover,:focus-visible){
+  border-color:#ff657888!important;box-shadow:0 12px 28px #0007,inset 0 1px 0 #ffffff24,0 0 22px #e7334d15!important
+}
+html body #sbPublicMain #home #drive-services button .tile-title{color:#fafafa!important;text-shadow:0 1px 5px #0008}
+html body #sbPublicMain #home #drive-services button :is(small,.sb-tile-no){color:#d4d7dd!important}
+html body #sbPublicMain #home :is(.home-choice,.lens-result),
+html body #sbPublicMain #detailing .sb-project-tile{
+  border-color:#d6dce833!important;border-radius:15px!important;box-shadow:0 14px 35px #0006,inset 0 1px 0 #ffffff13;
+}
+html body #sbPublicMain #home .home-choice-content,
+html body #sbPublicMain #detailing .sb-project-tile-copy{
+  background:linear-gradient(0deg,rgba(8,9,12,.91),rgba(12,13,17,.68) 70%,transparent);
+  border-radius:0 0 14px 14px
+}
+html body #sbPublicMain #home #sbDrive .drive-outline{
+  background:var(--sb-glass)!important;border-color:#eef2f65c!important;
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 #ffffff20
+}
+/* Existing service photography stays visible. Frost only the controls/copy over it. */
+html body #sbPublicMain #pricing :is(.sbp-hero,.sb-headlight-live,.sbp-cinema-frame){
+  border:1px solid var(--sb-glass-edge)!important;border-radius:16px!important;box-shadow:var(--sb-glass-shadow)!important;
+}
+html body #sbPublicMain #pricing :is(.price-foot,.sbcp-integrated,#sbConditionScanner){
+  background:var(--sb-glass)!important;border-color:var(--sb-glass-edge)!important;
+  -webkit-backdrop-filter:blur(var(--sb-glass-blur)) saturate(1.1);backdrop-filter:blur(var(--sb-glass-blur)) saturate(1.1);
+  box-shadow:inset 0 1px 0 #ffffff17
+}
+html body #sbPublicMain #pricing :is(.price-links button,.price-options button,.price-detail){
+  background:rgba(23,25,29,.76)!important;border-color:#e5eaf33b!important;border-radius:10px;
+}
+html body #sbPublicMain #pricing :is(.price-links button,.price-options button)[aria-pressed="true"]{
+  background:linear-gradient(145deg,#7b2034bd,#32131cdd)!important;border-color:#ff6b80bf!important;color:#fff!important;
+}
+html body #sbPublicMain #pricing .price-story p{color:#e0e2e7}
+html body #sbPublicMain #pricing .sbcp-disclaimer{color:#d3d6dc}
+html body #sbPublicMain #pricing .price-story .race-title,
+html body #sbPublicMain #pricing .price-story p{text-shadow:0 2px 12px #000d}
+/* High-opacity glass on forms; controls remain opaque so values stay legible. */
+html body #sbPublicMain #booking{
+  background:linear-gradient(130deg,rgba(7,8,11,.92),rgba(8,9,12,.82) 55%,rgba(8,9,11,.94)),url('/images/reflection-poster.webp') center top/cover no-repeat;
+}
+html body #sbPublicMain #booking :is(.enquiry-shell,.availability-calendar,.sbw-review,.booking-notice,.booking-terms-notice,.agreement-panel,.sb-returning-panel,.sbw-policy){
+  background:var(--sb-glass-strong)!important;border-color:var(--sb-glass-edge)!important;border-radius:13px!important;
+  box-shadow:0 14px 29px #0003,inset 0 1px 0 #ffffff15!important;
+}
+html body #sbPublicMain #booking .enquiry-shell{
+  -webkit-backdrop-filter:blur(16px)!important;backdrop-filter:blur(16px)!important
+}
+html body #sbPublicMain #booking :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea),
+html body #sbQuoteOverlay :is(.sbq-input,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]),select,textarea){
+  background:#101217!important;color:#f8f9fb!important;border:1px solid #cbd0db47!important;border-radius:9px!important;
+}
+html body #sbPublicMain #booking :is(input,textarea)::placeholder,html body #sbQuoteOverlay :is(input,textarea)::placeholder{color:#c0c4cf;opacity:1}
+html body #sbPublicMain #booking :is(label,.booking-notice,.calendar-note,.sbw-heading p),html body #sbQuoteOverlay :is(.sbq-copy,.sbq-label,.sbq-small,.sbscan-note){color:#dfe2e8!important}
+/* The quote overlay uses the same existing real hero photograph, darkened.
+   It stays a true modal and does not change stacking, dimensions or controls. */
+html body #sbQuoteOverlay{
+  background:linear-gradient(135deg,rgba(8,9,13,.87),rgba(7,8,11,.78) 50%,rgba(9,10,14,.91)),url('/images/reflection-poster.webp') center 40%/cover no-repeat!important;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+html body #sbQuoteOverlay .sbq-top{background:rgba(28,31,36,.83);border:1px solid #e4e9f231;border-radius:12px;box-shadow:inset 0 1px 0 #ffffff20;padding-inline:13px!important;}
+html body #sbQuoteOverlay :is(.sbq-option,.sbq-estimate,.sbq-summary,.sbq-approval,.sbscan-recommend,.sbscan-findings>div,.sbscan-identity,.sbscan-share,.sbscan-problems){
+  background:var(--sb-glass-strong)!important;border-color:var(--sb-glass-edge)!important;border-radius:14px!important;
+  box-shadow:var(--sb-glass-shadow)!important;
+}
+html body #sbQuoteOverlay .sbq-option{
+  background:var(--sb-glass)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+}
+html body #sbQuoteOverlay .sbq-option:is(:hover,:focus-visible){border-color:#ff667b99!important}
+html body #sbQuoteOverlay .sbq-option[aria-pressed=true]{
+  background:linear-gradient(150deg,rgba(111,28,48,.88),rgba(35,20,28,.94))!important;
+  border:1px solid #ff6b81!important;box-shadow:inset 3px 0 #ff4b66,var(--sb-glass-shadow)!important;
+}
+html body #sbQuoteOverlay .sbq-option :is(b,small){color:#f1f3f6!important}
+html body #sbQuoteOverlay .sbq-estimate strong{color:#fff;text-shadow:0 5px 20px #0007}
+html body #sbQuoteOverlay .sbq-btn.alt{background:#22252dbb!important;border-color:#e6eaf24a!important;color:#fff!important;border-radius:9px!important}
+/* Stronger mobile opacity, lighter blur for performance; no new motion. */
+@media(max-width:760px){
+  html body #sbPublicMain,html body #sbQuoteOverlay,html body #driveHeader,html body #sbDock:is([data-site="main"],[data-site="headlight-restoration"],[data-site="mobile-valeting-llanelli"],[data-site="areas-covered"]){
+    --sb-glass:linear-gradient(145deg,rgba(44,46,52,.88),rgba(18,20,24,.92) 64%,rgba(12,14,17,.94));
+    --sb-glass-strong:linear-gradient(145deg,rgba(36,38,44,.96),rgba(12,14,17,.96));
+    --sb-glass-blur:11px
+  }
+  html body #driveHeader{background:linear-gradient(130deg,#191c21ed,#090b0deb)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  html body #sbDock:is([data-site="main"],[data-site="headlight-restoration"],[data-site="mobile-valeting-llanelli"],[data-site="areas-covered"]) .sb-strip{background:linear-gradient(130deg,#292c32ec,#0c0f13ed 70%,#21161af0)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  html body #sbPublicMain #home .service-line{background:linear-gradient(140deg,#07090be0,#0b0d10cd),url('/images/reflection-poster.webp') center/cover no-repeat}
+  html body #sbQuoteOverlay{background:linear-gradient(145deg,#090b0eeb,#0c0e12df),url('/images/reflection-poster.webp') center top/cover no-repeat!important}
+}
+/* Fail safe on browsers without blur. Do not lighten text, alter focus, or add movement. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  html body #sbPublicMain,html body #sbQuoteOverlay{--sb-glass:linear-gradient(145deg,#282a2f,#111319);--sb-glass-strong:linear-gradient(145deg,#24262b,#101216)}
+}
+@media(prefers-contrast:more){
+  html body #sbPublicMain,html body #sbQuoteOverlay{--sb-glass:linear-gradient(145deg,#26282d,#101216);--sb-glass-strong:linear-gradient(145deg,#25272a,#090b0d);--sb-glass-edge:#d5d9e19c}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #sbPublicMain :is(#drive-services button,.sb-service-directory-card),html body #sbQuoteOverlay .sbq-option{transition:none!important}
+}
+
+/* Matching material on the three standalone public service pages. */
+html body #sbPublicMain.sb-service-shell :is(.sb-service-section,.sb-service-next-grid a,.sb-service-faq details,.sb-service-grid>article,.sb-headlight-media,.sb-headlight-video-grid>*){background:var(--sb-glass)!important;border-color:var(--sb-glass-edge)!important;border-radius:14px!important;box-shadow:var(--sb-glass-shadow)!important;-webkit-backdrop-filter:blur(var(--sb-glass-blur));backdrop-filter:blur(var(--sb-glass-blur))}
+html body #sbPublicMain.sb-service-shell .sb-service-hero{border-color:var(--sb-glass-edge)!important;border-radius:16px!important;box-shadow:var(--sb-glass-shadow)!important}
