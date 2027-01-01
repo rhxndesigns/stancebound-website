@@ -101,70 +101,12 @@
     clearTimeout(settle);
     settle = setTimeout(() => delete guide.dataset.look, 360);
   }, { passive: true });
-  const hero=pilot.querySelector('svg');
-  let tour=null,tourTimer=null,lastTour=0,lastEvent=0,lastY=scrollY,distance=0,direction=1,tourY=0,tourDir=1,scrollQueued=false,tourEpoch=0,lastCard=null,lastCardDir=0;
-  const visited=new WeakMap();
-  const still=()=>!dismissed&&!guide.hidden&&links.hidden&&hello.hidden&&!motion.matches&&!document.hidden&&!document.documentElement.classList.contains('sbm-calm')&&!document.querySelector('body:has(#sbFilm[open],#sbHub[aria-expanded=true],[aria-modal=true][aria-hidden=false],dialog[open],#sbDock.is-open)');
-  function stopTour(){tourEpoch++;clearTimeout(tourTimer);tourTimer=null;if(tour){tour.cancel();tour=null}guide.classList.remove('sb-parkouring')}
-  const selectors='#drive-services button,.drive-actions button,.home-choice-grid button,.home-showcase,.home-feature-compact,.sb-section-links button,.sb-project-tile,.sbx-chapters>div,.sbx-frame,.price-options button,.shop-grid .product-card,.gallery .photo,.sb-page-next,.sb-headlight-live,.service-card,.sb-service-directory-card';
-  const blocked='form,[role=dialog],.sbscan-entry,.enquiry-shell,#sbQuoteOverlay,#booking,#contact,#login,.admin-panel';
-  function parkour(dir){
-    if(tour||!still()||!hero.animate||Date.now()-lastTour<1550)return;
-    const page=document.querySelector('.page.active');if(!page||!pages.includes(page.id))return;
-    const dock=hero.getBoundingClientRect(),w=dock.width,h=dock.height;if(w<20||h<20)return;
-    const bounds=innerWidth,H=innerHeight,safeTop=Math.max(82,document.querySelector('#driveHeader')?.getBoundingClientRect().bottom||0),safeBottom=Math.min(H-88,document.querySelector('#sbDock')?.getBoundingClientRect().top||H);
-    const controlRects=[...page.querySelectorAll('button,a,input,select,textarea,[role=button]')].filter(el=>el.getClientRects().length&&el.getBoundingClientRect().bottom>safeTop&&el.getBoundingClientRect().top<safeBottom).map(el=>({el,r:el.getBoundingClientRect()}));
-    const overlap=(x,y,rr)=>x<rr.right-2&&x+w>rr.left+2&&y<rr.bottom-2&&y+h*.82>rr.top+2;
-    // Choose the nearest eligible top edge around the centre, favoring the direction of scroll.
-    const entries=[...page.querySelectorAll(selectors)].filter(el=>!el.closest(blocked)&&!el.disabled&&el.getClientRects().length).map(el=>({el,r:el.getBoundingClientRect()})).filter(({el,r})=>{
-      const seen=visited.get(el)||0;if(seen===dir||el===lastCard&&lastCardDir===dir)return false;
-      return r.width>=w+5&&r.height>=34&&r.top>safeTop+h*.86&&r.top<safeBottom-8&&r.left>=-2&&r.right<=bounds+2&&Math.abs(r.top-H*.50)<H*.23;
-    }).map(({el,r})=>{
-      const x=Math.max(4,Math.min(bounds-w-4,r.right-w-4)),y=r.top-h*(90/104);
-      return {el,r,x,y};
-    }).filter(({el,x,y})=>!controlRects.some(({el:c,r})=>c!==el&&!el.contains(c)&&overlap(x,y,r)));
-    entries.sort((a,b)=>Math.abs(a.r.top-H*(dir>0?.56:.44))-Math.abs(b.r.top-H*(dir>0?.56:.44)));
-    const e=entries[0];if(!e)return;
-    const x=e.x-dock.left,y=e.y-dock.top;
-    // A short direction-aware approach: descending from above on downward scroll, climbing from below on upward scroll.
-    // Land just beyond the card's top edge, fingers only touching its boundary; retreat to the original dock.
-    const fromY=y-dir*Math.min(64,Math.max(20,H*.09)),approachX=x+(dir>0?-11:11);
-    const path=[
-      {transform:'translate3d(0,0,0) rotate(0deg) scale(1)',opacity:1,offset:0},
-      {transform:`translate3d(${approachX}px,${fromY}px,0) rotate(${dir>0?13:-13}deg) scale(.82)`,opacity:.78,offset:.31},
-      {transform:`translate3d(${x}px,${y+dir*4}px,0) rotate(${dir>0?-5:5}deg) scale(.93)`,opacity:1,offset:.48},
-      {transform:`translate3d(${x}px,${y}px,0) rotate(0deg) scale(1)`,opacity:1,offset:.57},
-      {transform:`translate3d(${x}px,${y}px,0) rotate(0deg) scale(1)`,opacity:1,offset:.70},
-      {transform:`translate3d(${x*.35}px,${Math.min(y*.40,-28)}px,0) rotate(${dir>0?9:-9}deg) scale(.84)`,opacity:.8,offset:.88},
-      {transform:'translate3d(0,0,0) rotate(0deg) scale(1)',opacity:1,offset:1}
-    ];
-    lastTour=Date.now();distance=0;lastCard=e.el;lastCardDir=dir;visited.set(e.el,dir);tourY=scrollY;tourDir=dir;guide.classList.add('sb-parkouring');
-    const active=hero.animate(path,{duration:1200,easing:'cubic-bezier(.22,.7,.25,1)',fill:'none'});tour=active;
-    active.finished.then(()=>{if(tour===active){tour=null;guide.classList.remove('sb-parkouring')}},()=>{});
-  }
-  function scheduleTour(){distance=0;lastY=scrollY;lastEvent=Date.now();lastCard=null;lastCardDir=0;}
-  function onScroll(){
-    const now=Date.now(),y=scrollY,dy=y-lastY,dt=Math.max(16,now-lastEvent);lastY=y;lastEvent=now;if(!dy||motion.matches)return;
-    const dir=dy>0?1:-1,fast=Math.abs(dy)/dt>2.0||Math.abs(dy)>170;
-    if(dir!==direction){direction=dir;distance=0;if(tour&&tourDir!==dir)stopTour()}
-    if(fast){distance=0;stopTour();return}
-    distance+=Math.abs(dy);
-    if(tour){if(Math.abs(y-tourY)>88)stopTour();else return}
-    if(distance<92||now-lastTour<1550||scrollQueued)return;
-    scrollQueued=true;const epoch=tourEpoch;requestAnimationFrame(()=>{scrollQueued=false;if(epoch===tourEpoch)parkour(direction)});
-  }
-  for(const evt of ['pointerdown','keydown','focusin','resize','pagehide'])window.addEventListener(evt,stopTour,{passive:true,capture:true});
-  window.addEventListener('scroll',onScroll,{passive:true});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopTour()});
-  motion.addEventListener?.('change',stopTour);
-  const style=document.createElement('style');style.textContent='#sbGuide .blink{animation:none!important}#sbGuide.sb-parkouring .pilot{pointer-events:none!important}#sbGuide.sb-parkouring .pilot svg{will-change:transform;filter:drop-shadow(0 7px 7px #0008)}#sbGuide.sb-parkouring .grip,#sbGuide.sb-parkouring .climb,#sbGuide.sb-parkouring .lean{animation:none!important;transform:none!important}';
-  document.head.append(style);
   let lastState;
   function sync() {
     const state = [document.querySelector('.page.active')?.id,!!document.querySelector('#sbFilm[open]'),dismissed].join('/');
     if (lastState === state) return;
     lastState = state;
-    clearTimeout(timer);stopTour();
+    clearTimeout(timer);
     const route = document.querySelector('.page.active')?.id;
     guide.hidden = true;
     panel(false);
@@ -174,7 +116,6 @@
       guide.hidden = false;
       position();
       requestAnimationFrame(position);
-      scheduleTour();
       if (!greeted && route === 'home' && scrollY < 80) {
         greeted = true;
         storage.set('sbPilotGreeted');
