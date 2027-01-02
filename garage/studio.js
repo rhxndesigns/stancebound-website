@@ -584,6 +584,37 @@ function buildVehicle(gltf, quality, textures) {
       found.boot++;
     } else add(shell, geo, null);
   });
+  // The inner source lenses have exposed projector backs. Fit a low-profile,
+  // red translucent lens face over each measured inner lamp opening.
+  const lensFace = new T.MeshPhysicalMaterial({
+    color: 0x851321,
+    metalness: 0.12,
+    roughness: 0.24,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.18,
+    envMapIntensity: 0.8,
+  });
+  const lensRing = new T.MeshPhysicalMaterial({
+    color: 0xa41129,
+    metalness: 0.08,
+    roughness: 0.23,
+    clearcoat: 0.7,
+    emissive: 0x50040c,
+    emissiveIntensity: 0.15,
+  });
+  for (const side of [-1, 1]) {
+    const face = new T.Mesh(new T.SphereGeometry(0.076, 48, 24), lensFace);
+    face.scale.set(1, 1, 0.18);
+    face.position.set(side * 0.478, 0.845, -2.235);
+    shell.add(face);
+    const ring = new T.Mesh(
+      new T.TorusGeometry(0.066, 0.005, 12, 64),
+      lensRing,
+    );
+    ring.position.set(side * 0.478, 0.845, -2.248);
+    shell.add(ring);
+  }
+  lights.push({ mat: lensRing, tail: true });
   const trimMat = new T.MeshStandardMaterial({
       color: 0x1a1c1f,
       roughness: 0.9,
