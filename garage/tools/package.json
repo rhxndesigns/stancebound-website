@@ -1,0 +1,17 @@
+{
+  "name": "stancebound-garage-build",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build-models": "node optimize.mjs .."
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^0.24.0",
+    "sharp": "^0.34.5"
+  },
+  "private": true
+}

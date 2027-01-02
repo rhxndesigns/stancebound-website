@@ -1,0 +1,2 @@
+Leather026 black smooth genuine leather PBR maps: ambientCG, https://ambientcg.com/a/Leather026 ; downloaded official 1K-JPG archive; resized and compressed as WebP. CC0 1.0 Universal. License https://docs.ambientcg.com/license/ .
+Studio Small 08 HDRI: Poly Haven https://polyhaven.com/a/studio_small_08 ; official 1K HDR from https://api.polyhaven.com/files/studio_small_08 ; CC0 https://polyhaven.com/license . Used in Ultra only.
