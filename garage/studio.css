@@ -943,3 +943,235 @@ dialog .close {
     font-weight: 700;
   }
 }
+.entry-alternatives {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #d1ced0;
+}
+.entry-alternatives a:hover,
+.text-button:hover {
+  text-decoration: underline;
+}
+.text-button {
+  background: transparent;
+  border: 0;
+  padding: 4px 0;
+  color: #e0d6da;
+  font-size: 12px;
+  min-height: 36px;
+  border-radius: 3px;
+}
+.flat-tour {
+  position: fixed;
+  inset: 0;
+  padding: 90px clamp(15px, 4vw, 55px) 28px;
+  overflow-y: auto;
+  background: radial-gradient(ellipse at 35% 40%, #222329, #101113 80%);
+  overscroll-behavior: contain;
+}
+.flat-intro {
+  max-width: 1280px;
+  margin: 0 auto 20px;
+}
+.flat-intro h1 {
+  font-size: clamp(30px, 4vw, 52px);
+  margin: 8px 0;
+}
+.flat-intro > p:last-child {
+  font-size: 14px;
+  color: #cecbcf;
+  line-height: 1.45;
+  margin: 8px 0;
+}
+.flat-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(270px, 0.9fr);
+  gap: 15px;
+  max-width: 1280px;
+  margin: auto;
+  align-items: start;
+}
+.flat-visual {
+  overflow: hidden;
+  padding: 10px;
+}
+.flat-image-wrap {
+  background: #0c0d10;
+  border-radius: 11px;
+  overflow: hidden;
+  aspect-ratio: 1200/760;
+}
+.flat-image-wrap img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.flat-visual #flatCaption {
+  font-size: 13px;
+  padding: 0 5px;
+  color: #d8d5d8;
+  margin: 10px 0;
+}
+.flat-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.flat-nav button {
+  font-size: 12px;
+  min-height: 40px;
+  padding: 8px 10px;
+  flex: 1 0 auto;
+}
+.flat-info {
+  padding: 18px;
+}
+.flat-info h2 {
+  font-size: 25px;
+  margin: 8px 0 13px;
+  letter-spacing: -0.03em;
+}
+.flat-info-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.flat-info-head .eyebrow {
+  color: #f1b2bb;
+  margin: 0;
+}
+.flat-info-head span {
+  font-size: 11px;
+  color: #d0cbd1;
+}
+.flat-info p,
+.flat-info li {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #dfdcdf;
+}
+.flat-info ul {
+  padding-left: 19px;
+}
+.flat-info li {
+  margin-bottom: 6px;
+}
+.flat-info li::marker {
+  color: #ec4759;
+}
+.flat-info p.note {
+  font-size: 12px;
+  border-left: 2px solid #b72e45;
+  padding-left: 9px;
+  color: #bcb8bd;
+}
+.flat-action {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.flat-action button,
+.flat-action .primary {
+  font-size: 12px;
+  min-height: 40px;
+  padding: 8px 12px;
+}
+.flat-action .primary {
+  flex: 1;
+  justify-content: center;
+}
+.flat-secondary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  border-top: 1px solid #ffffff15;
+  padding-top: 8px;
+  gap: 10px;
+  font-size: 12px;
+}
+.flat-secondary a {
+  color: #f4f2f2;
+}
+.flat-disclaimer {
+  max-width: 1280px;
+  margin: 17px auto 0;
+  color: #aaa6ad;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.flat-disclaimer a {
+  text-decoration: underline;
+  color: #e2dce0;
+}
+@media (max-width: 760px) {
+  .flat-tour {
+    padding: 72px 10px 20px;
+  }
+  .flat-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .flat-intro {
+    padding: 0 8px;
+    margin-bottom: 13px;
+  }
+  .flat-intro h1 {
+    font-size: 32px;
+  }
+  .flat-intro > p:last-child {
+    font-size: 12px;
+  }
+  .flat-info {
+    padding: 14px;
+  }
+  .flat-info h2 {
+    font-size: 21px;
+  }
+  .flat-info p,
+  .flat-info li {
+    font-size: 13px;
+  }
+  .flat-visual {
+    padding: 7px;
+  }
+  .flat-nav button {
+    font-size: 11px;
+    padding: 7px;
+  }
+  .flat-disclaimer {
+    padding: 0 8px;
+  }
+  .entry-alternatives {
+    margin-top: -5px;
+    font-size: 11px;
+    gap: 12px;
+  }
+  .entry-alternatives .text-button {
+    font-size: 11px;
+    min-height: 30px;
+  }
+}
+@media (max-width: 760px) {
+  .flat-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .flat-nav button {
+    min-height: 44px;
+    padding: 7px 5px;
+    font-size: 11px;
+  }
+  .flat-nav button:last-child {
+    grid-column: auto;
+  }
+}

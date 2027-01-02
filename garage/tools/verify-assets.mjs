@@ -52,6 +52,20 @@ for (const p of [
   "studio-entry.js",
   "studio.js",
   "cabin.js",
+  "flat-tour.js",
+  "tour-data.js",
+  ...[
+    "front",
+    "side",
+    "rear",
+    "driver",
+    "cabin",
+    "engine",
+    "boot",
+    "paint",
+    "wheel",
+    "lamp",
+  ].map((v) => `models/flat-${v}.webp`),
 ])
   assert((await read(p)).length > 0, `Missing ${p}`);
 const studio = (await read("studio.js")).toString();

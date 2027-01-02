@@ -13,7 +13,7 @@
       content="default-src 'self'; script-src 'self' 'sha256-5LgFRiehA1AM+QlH9sLsbNb40P3QQmTbDlo9+aARvgA=' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://www.stancebound.com https://stancebound.com"
     />
     <title>STANCEBOUND | The Detailing Studio</title>
-    <link rel="stylesheet" href="./studio.css?v=nightshift1" />
+    <link rel="stylesheet" href="./studio.css?v=nightshift2" />
     <script type="importmap">
       {
         "imports": {
@@ -52,8 +52,13 @@
           </div>
           <div class="entry-action">
             <button id="enter" class="primary">
-              Enter garage <span>→</span></button
-            ><a href="/#detailing">View real customer work →</a>
+              Enter garage <span>→</span>
+            </button>
+            <div class="entry-alternatives">
+              <button id="enterFlat" class="text-button">
+                Browse image tour</button
+              ><a href="/#detailing">View real customer work →</a>
+            </div>
           </div>
         </div>
         <noscript
@@ -78,7 +83,9 @@
           </div>
           <progress id="progress" max="100" value="0"></progress>
           <p>Loading the detailed model. Thanks for your patience.</p>
-          <button id="retry" hidden>Try again</button
+          <button id="flatFallback" class="text-button">
+            Use image tour instead</button
+          ><button id="retry" hidden>Try again</button
           ><a href="/#detailing">View real projects instead</a>
         </div>
         <div id="hud" hidden>
@@ -159,6 +166,77 @@
           </div>
         </div>
       </section>
+
+      <section
+        id="flatTour"
+        class="flat-tour"
+        hidden
+        aria-label="Illustrated garage tour"
+      >
+        <div class="flat-intro">
+          <p class="eyebrow"><i></i> THE DETAILING STUDIO / IMAGE TOUR</p>
+          <h1>Nissan GT-R <span class="model-code">R35</span></h1>
+          <p id="flatReason">
+            Explore still images from the interactive model, with no 3D graphics
+            required.
+          </p>
+        </div>
+        <div class="flat-grid">
+          <div class="flat-visual glass">
+            <div class="flat-image-wrap">
+              <img
+                id="flatImage"
+                alt=""
+                width="1200"
+                height="760"
+                decoding="async"
+              />
+            </div>
+            <p id="flatCaption" aria-live="polite">Front three-quarter</p>
+            <div class="flat-nav" role="group" aria-label="Model image views">
+              <button data-flat-view="front" aria-pressed="true">Front ¾</button
+              ><button data-flat-view="side" aria-pressed="false">Side</button
+              ><button data-flat-view="rear" aria-pressed="false">Rear ¾</button
+              ><button data-flat-view="driver" aria-pressed="false">
+                Driver</button
+              ><button data-flat-view="cabin" aria-pressed="false">Seats</button
+              ><button data-flat-view="engine" aria-pressed="false">
+                Engine</button
+              ><button data-flat-view="boot" aria-pressed="false">Boot</button>
+            </div>
+          </div>
+          <aside class="flat-info glass" aria-label="Detailing steps">
+            <div class="flat-info-head">
+              <p class="eyebrow" id="flatStep">01 / SAFE CLEANING</p>
+              <span id="flatNum">1 of 6</span>
+            </div>
+            <h2 id="flatTitle" aria-live="polite">Exterior wash</h2>
+            <p id="flatDescription"></p>
+            <ul id="flatSteps"></ul>
+            <p id="flatNote" class="note"></p>
+            <div class="flat-action">
+              <button id="flatShow">Show this area</button
+              ><a id="flatLink" class="primary" href="/#pricing"
+                >Explore service →</a
+              >
+            </div>
+            <div class="tour-nav">
+              <button id="flatPrev">← Previous</button
+              ><button id="flatNext">Next area →</button>
+            </div>
+            <div class="flat-secondary">
+              <button id="flatRetry" class="text-button">
+                Try the interactive 3D garage</button
+              ><a href="/?service=clean#pricing">Get a quote →</a>
+            </div>
+          </aside>
+        </div>
+        <p class="flat-disclaimer">
+          Rendered stills of the illustrative model, not customer photographs or
+          a guarantee of results.
+          <a href="/#detailing">See real STANCEBOUND projects →</a>
+        </p>
+      </section>
     </main>
     <dialog id="credits">
       <form method="dialog">
@@ -202,6 +280,6 @@
       </p>
       <a href="/#detailing">See real STANCEBOUND projects →</a>
     </dialog>
-    <script type="module" src="./studio-entry.js?v=nightshift1"></script>
+    <script type="module" src="./studio-entry.js?v=nightshift2"></script>
   </body>
 </html>

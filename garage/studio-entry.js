@@ -5,18 +5,15 @@ const enter = $("#enter"),
   landing = $("#landing"),
   experience = $("#experience");
 let started = false;
-async function init() {
-  if (started) return;
-  started = true;
-  landing.hidden = true;
-  experience.hidden = false;
-  enter.disabled = true;
+async function flat(reason = "chosen") {
   try {
-    const mod = await import("./studio.js?v=nightshift1");
-    await mod.startStudio();
+    const m = await import("./flat-tour.js?v=nightshift2");
+    m.openFlatTour(reason);
   } catch (e) {
-    console.error("Garage unavailable", e);
-    $("#loadText").textContent = "3D is unavailable on this device.";
+    console.error("Image tour unavailable", e);
+    experience.hidden = false;
+    landing.hidden = true;
+    $("#loadText").textContent = "The studio could not start in this browser.";
     $("#loadPct").textContent = "";
     $("#progress").hidden = true;
     $("#load p").textContent =
@@ -25,4 +22,20 @@ async function init() {
     $("#retry").onclick = () => location.reload();
   }
 }
+async function init() {
+  if (started) return;
+  started = true;
+  landing.hidden = true;
+  experience.hidden = false;
+  enter.disabled = true;
+  try {
+    const mod = await import("./studio.js?v=nightshift2");
+    await mod.startStudio();
+  } catch (e) {
+    console.warn("3D unavailable; showing image tour", e);
+    await flat("unavailable");
+  }
+}
 enter.addEventListener("click", init);
+$("#enterFlat").addEventListener("click", () => flat());
+$("#flatFallback").addEventListener("click", () => flat());
