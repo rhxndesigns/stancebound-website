@@ -1962,7 +1962,7 @@ if(!data?.success)throw new Error(data?.error||'Booking saved, but the confirmat
 <section id="login" class="panel">
 
 <h2>Admin login</h2>
-<div class="admin-passkey-login"><p>Use your saved passkey with fingerprint, face or device PIN.</p><button type="button" id="adminPasskeyLoginBtn"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg> Use my passkey</button><div id="adminPasskeyLoginStatus" class="status"></div></div>
+<div class="admin-passkey-login"><p>Use your saved passkey with fingerprint, face or device PIN.</p><button type="button" id="adminPasskeyLoginBtn" disabled data-sb-sdk-gate><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg> Use my passkey</button><div id="adminPasskeyLoginStatus" class="status"></div></div>
 <div class="admin-login-divider"><span>OR USE PASSWORD</span></div>
 <label for="email">Email</label>
 
@@ -1981,7 +1981,7 @@ if(!data?.success)throw new Error(data?.error||'Booking saved, but the confirmat
   autocomplete="current-password"
 >
 
-<button type="button" id="pwToggle" aria-label="Show password" aria-pressed="false"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button id="loginBtn">Sign in <svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button>
+<button type="button" id="pwToggle" aria-label="Show password" aria-pressed="false"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12q10-15 20 0-10 15-20 0Z"/><circle cx="12" cy="12" r="3"/></svg></button></div><button id="loginBtn" disabled data-sb-sdk-gate>Sign in <svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></button><p role="status" data-sb-sdk-notice style="font-size:13px;line-height:1.5;color:inherit;margin:8px 0">Loading secure admin services. If this does not finish, reload before signing in.</p>
 
 <div
   id="loginStatus" role="status"
@@ -2118,7 +2118,7 @@ if(!data?.success)throw new Error(data?.error||'Booking saved, but the confirmat
     <button data-jump="siteupdates" type="button"><svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg> Website updates <svg class="sb-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
     </div>
   </section>
-  </div><!-- sb-personal-shortcuts-v1 --><section class="sb-personal-shortcuts" aria-label="Personal shortcuts"><div class="sb-personal-shortcuts-head"><span class="sb-personal-shortcuts-title">Personal / Quick access</span></div><div class="sb-personal-shortcuts-grid"><a class="sb-personal-link" href="#weightloss" data-jump="weightloss"><span class="sb-personal-link-icon" aria-hidden="true">⚖</span><span class="sb-personal-link-text"><strong>Weight Loss Tracker</strong><small>Daily keto log, nutrition and weight</small></span><span class="sb-personal-link-arrow" aria-hidden="true">↗</span></a><a class="sb-personal-link" href="/Christmas/"><span class="sb-personal-link-icon" aria-hidden="true">🎄</span><span class="sb-personal-link-text"><strong>Christmas List</strong><small>Your private Christmas planner</small></span><span class="sb-personal-link-arrow" aria-hidden="true">↗</span></a></div></section></div>
+  </div><!-- sb-personal-shortcuts-v1 --><section class="sb-personal-shortcuts" aria-label="Personal shortcuts"><div class="sb-personal-shortcuts-head"><span class="sb-personal-shortcuts-title">Personal / Quick access</span></div><div class="sb-personal-shortcuts-grid"><a class="sb-personal-link" href="#weightloss" data-jump="weightloss"><span class="sb-personal-link-icon" aria-hidden="true">⚖</span><span class="sb-personal-link-text"><strong>Weight Loss Tracker</strong><small>Daily keto log, nutrition and weight</small></span><span class="sb-personal-link-arrow" aria-hidden="true">↗</span></a></div></section></div>
 
 
 <div class="admin-page" data-admin-page="dino" id="sbDinoAdminPage">
@@ -2482,7 +2482,7 @@ Save Changes
     <div class="panel">
       <div class="admin-kicker">Site Controls</div>
       <h2>Tools</h2>
-<!-- sb-personal-shortcuts-tools-v1 --><section class="sb-personal-shortcuts sb-personal-shortcuts-tools" aria-label="Personal shortcuts"><div class="sb-personal-shortcuts-head"><span class="sb-personal-shortcuts-title">Personal / Quick access</span></div><div class="sb-personal-shortcuts-grid"><a class="sb-personal-link" href="/weightloss/"><span class="sb-personal-link-icon" aria-hidden="true">⚖</span><span class="sb-personal-link-text"><strong>Weight Loss Tracker</strong><small>Daily keto log, nutrition and weight</small></span><span class="sb-personal-link-arrow" aria-hidden="true">↗</span></a><a class="sb-personal-link" href="/Christmas/"><span class="sb-personal-link-icon" aria-hidden="true">🎄</span><span class="sb-personal-link-text"><strong>Christmas List</strong><small>Your private Christmas planner</small></span><span class="sb-personal-link-arrow" aria-hidden="true">↗</span></a></div></section>
+<!-- sb-personal-shortcuts-tools-v1 --><section class="sb-personal-shortcuts sb-personal-shortcuts-tools" aria-label="Personal shortcuts"><div class="sb-personal-shortcuts-head"><span class="sb-personal-shortcuts-title">Personal / Quick access</span></div><div class="sb-personal-shortcuts-grid"><a class="sb-personal-link" href="/weightloss/"><span class="sb-personal-link-icon" aria-hidden="true">⚖</span><span class="sb-personal-link-text"><strong>Weight Loss Tracker</strong><small>Daily keto log, nutrition and weight</small></span><span class="sb-personal-link-arrow" aria-hidden="true">↗</span></a></div></section>
       <button type="button" id="refreshAdminBtn" class="secondary">Refresh Website Data</button>
       <div class="admin-passkey-tools"><strong>PASSKEY / BIOMETRICS</strong><p class="help">Register this device for secure biometric or device-PIN admin access.</p><button type="button" id="adminPasskeyRegisterBtn" class="secondary">Set Up Passkey</button><div id="adminPasskeyRegisterStatus" class="status"></div></div>
       <button type="button" id="logoutBtn" class="secondary">Log Out</button>
@@ -2505,9 +2505,9 @@ Save Changes
   <p style="color:#9a9a9a;max-width:760px">Read-only checks for the STANCEBOUND website and admin. It does not change authentication, database records, Stripe, Printful, or site content.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0">
     <button type="button" id="runDiagnosticsBtn">Run Full Diagnostic</button>
-    <button type="button" class="secondary" id="copyDiagnosticsBtn">Copy Report</button>
+    <button type="button" class="secondary" id="copyDiagnosticsBtn">Copy Report</button><button type="button" class="secondary" id="sbInspectStripe">Check unresolved Stripe payments</button>
   </div>
-  <div id="diagnosticsSummary" class="status">Not run yet.</div>
+  <div id="diagnosticsSummary" class="status">Not run yet.</div><p id="sbInspectStripeStatus" role="status" aria-live="polite" style="white-space:pre-line;line-height:1.6"></p>
   <div id="diagnosticsResults" style="display:grid;gap:10px;margin-top:16px"></div>
 </section>
 
@@ -2557,10 +2557,9 @@ Save Changes
     </div>
   </div></div></div>
 
-<script type="module">
-
-import { createClient }
-from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+<script src="/vendor/supabase-sdk-bootstrap-v1.js"></script>
+<script type="module" id="sb-supabase-sdk-entry">
+import { createClient } from "/vendor/supabase-browser-2.121.0.mjs";
 
 
 const supabase = createClient(
@@ -6157,6 +6156,7 @@ window.sbHydrateLiveJobPanel=(...args)=>sbHydrateLiveJobPanel(...args);
 window.sbV47SaveJob=async(id,payload)=>{const {error}=await supabase.from('enquiries').update(payload).eq('id',id);if(error)throw error;await loadEnquiries();return true};
 window.sbV47CachedEnquiry=id=>cachedEnquiries.find(r=>String(r.id)===String(id))||null;
 window.sbV47ParseAccess=row=>sbParseDetailingAccess(row?.message||'');
+window.dispatchEvent(new Event('sb-sdk-ready'));
 </script>
 
 
@@ -6699,6 +6699,7 @@ document.querySelector('#expenseSave')?.addEventListener('click',async()=>{const
     }, 280);
   }
 
+  document.getElementById('sbInspectStripe')?.addEventListener('click',async()=>{const b=document.getElementById('sbInspectStripe'),s=document.getElementById('sbInspectStripeStatus');b.disabled=true;s.textContent='Checking Stripe…';try{const c=window.sbAdminSupabase;if(!c)throw Error();const {data,error}=await c.functions.invoke('sb-admin-stripe-read',{body:{}});if(error||!Array.isArray(data?.results))throw Error();s.textContent=data.results.length?data.results.map(p=>new Intl.NumberFormat('en-GB',{style:'currency',currency:p.currency||'GBP'}).format(p.amount)+' · '+new Date(p.created_at).toLocaleString('en-GB')+' · '+p.database_state+' / Stripe '+p.provider_state).join('\n')+(data.truncated?'\nMore results not displayed.':''):'No linked unresolved payment requests.'}catch{s.textContent='Unable to check Stripe safely. Do not issue a duplicate payment.'}finally{b.disabled=false}});
   function openPaymentSheet(row){
     if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}
     saving=false;paymentEnquiryId = row.id;

@@ -72,9 +72,13 @@ for dynamic in ("garage/stancebound_garage_hd.glb", "garage/gtr_ultra.glb"):
     elif (ROOT/dynamic).read_bytes()[:4] != b"glTF": errors.append(f"invalid GLB header {dynamic}")
 for photo in re.findall(r'"(/images/projects/[^"]+\.webp)"', (ROOT/"index.html").read_text()):
     if not (ROOT/photo.lstrip("/")).is_file(): errors.append(f"missing dynamic gallery asset {photo}")
+for name in ("vendor/supabase-browser-2.121.0.mjs", "vendor/supabase-sdk-bootstrap-v1.js", "fonts/cinzel/cinzel-latin-v26.woff2", "fonts/cinzel/cinzel-latin-ext-v26.woff2"):
+    p = ROOT / name
+    if not p.is_file() or not p.stat().st_size: errors.append(f"missing required release asset {name}")
+    else: checked.add(p)
 for asset in checked:
-    if asset.suffix == ".js":
-        syntax(str(asset.relative_to(ROOT)), asset.read_text(), bool(re.search(r"(?m)^\s*(?:import|export)\s", asset.read_text())))
+    if asset.suffix in (".js", ".mjs"):
+        syntax(str(asset.relative_to(ROOT)), asset.read_text(), asset.suffix == ".mjs" or bool(re.search(r"(?m)^\s*(?:import|export)\s", asset.read_text())))
 for name in ("robots.txt", "sitemap.xml", "manifest.webmanifest", "admin/manifest.webmanifest"):
     if not (ROOT/name).is_file(): errors.append(f"missing {name}")
 for name in ("manifest.webmanifest", "admin/manifest.webmanifest"):

@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import { createClient } from './dist/supabase-browser-2.121.0.mjs';
+const requests=[];
+const fakeFetch=async(input,init={})=>{
+ const request=new Request(input,init);
+ const url=new URL(request.url);assert.equal(url.origin,'https://fixture.invalid');requests.push({path:url.pathname,method:request.method,headers:request.headers,body:request.method==='GET'?null:await request.text()});
+ if(url.pathname.startsWith('/rest/v1/rpc/'))return Response.json({ok:true});
+ if(url.pathname.startsWith('/rest/v1/'))return Response.json([{id:1,label:'fixture'}]);
+ if(url.pathname.startsWith('/functions/v1/'))return Response.json({success:true});
+ throw Error('Unexpected fixture request '+url.pathname);
+};
+const client=createClient('https://fixture.invalid','sb_publishable_fixture_only',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},global:{fetch:fakeFetch}});
+assert.equal(typeof client.auth.signInWithPassword,'function');
+assert.equal(typeof client.auth.getSession,'function');
+assert.equal((await client.auth.getSession()).data.session,null);
+const {data:rows,error}=await client.from('fixture').select('id,label').eq('id',1);
+assert.equal(error,null);assert.deepEqual(rows,[{id:1,label:'fixture'}]);
+const rpc=await client.rpc('fixture_rpc',{example:true});assert.deepEqual(rpc.data,{ok:true});
+const fn=await client.functions.invoke('fixture-function',{body:{example:true}});assert.deepEqual(fn.data,{success:true});
+assert(client.storage.from('fixture').getPublicUrl('demo.jpg').data.publicUrl.includes('/storage/v1/object/public/fixture/demo.jpg'));
+assert.equal(typeof client.channel('fixture-channel').subscribe,'function');assert.equal(requests.length,3);
+assert(requests.every(r=>r.headers.get('apikey')==='sb_publishable_fixture_only'));
+console.log('PASS offline fixture: createClient, session, REST select, RPC, Edge Function invoke, Storage URL, Realtime channel; no real network calls.');
