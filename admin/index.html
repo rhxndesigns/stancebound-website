@@ -2505,7 +2505,7 @@ Save Changes
   <p style="color:#9a9a9a;max-width:760px">Read-only checks for the STANCEBOUND website and admin. It does not change authentication, database records, Stripe, Printful, or site content.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0">
     <button type="button" id="runDiagnosticsBtn">Run Full Diagnostic</button>
-    <button type="button" class="secondary" id="copyDiagnosticsBtn">Copy Report</button><button type="button" class="secondary" id="sbInspectStripe">Check unresolved Stripe payments</button>
+    <button type="button" class="secondary" id="copyDiagnosticsBtn">Copy Report</button><button type="button" class="secondary" id="sbInspectStripe">Check unresolved Stripe payments</button><button type="button" class="secondary" id="sbCloseVerifiedStripe">Close two owner-approved expired attempts</button>
   </div>
   <div id="diagnosticsSummary" class="status">Not run yet.</div><p id="sbInspectStripeStatus" role="status" aria-live="polite" style="white-space:pre-line;line-height:1.6"></p>
   <div id="diagnosticsResults" style="display:grid;gap:10px;margin-top:16px"></div>
@@ -6700,6 +6700,7 @@ document.querySelector('#expenseSave')?.addEventListener('click',async()=>{const
   }
 
   document.getElementById('sbInspectStripe')?.addEventListener('click',async()=>{const b=document.getElementById('sbInspectStripe'),s=document.getElementById('sbInspectStripeStatus');b.disabled=true;s.textContent='Checking Stripe…';try{const c=window.sbAdminSupabase;if(!c)throw Error();const {data,error}=await c.functions.invoke('sb-admin-stripe-read',{body:{}});if(error||!Array.isArray(data?.results))throw Error();s.textContent=data.results.length?data.results.map(p=>new Intl.NumberFormat('en-GB',{style:'currency',currency:p.currency||'GBP'}).format(p.amount)+' · '+new Date(p.created_at).toLocaleString('en-GB')+' · '+p.database_state+' / Stripe '+p.provider_state).join('\n')+(data.truncated?'\nMore results not displayed.':''):'No linked unresolved payment requests.'}catch{s.textContent='Unable to check Stripe safely. Do not issue a duplicate payment.'}finally{b.disabled=false}});
+  document.getElementById('sbCloseVerifiedStripe')?.addEventListener('click',async()=>{const b=document.getElementById('sbCloseVerifiedStripe'),s=document.getElementById('sbInspectStripeStatus');b.disabled=true;s.textContent='Closing the two verified expired attempts…';try{const c=window.sbAdminSupabase;if(!c)throw Error();const {data,error}=await c.functions.invoke('sb-admin-close-confirmed-expired',{body:{confirmation:'close-both-verified-expired-attempts'}});if(error||!Array.isArray(data?.results))throw Error();s.textContent=data.results.map(p=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(p.amount)+' · '+p.date+' · '+p.state).join('\n')+(data.complete?'\nVerified: both canceled. No charge or refund.':'\nNot fully confirmed. Check Stripe status before any further action.');if(data.complete){b.textContent='Both expired attempts closed';b.disabled=true;return}}catch{s.textContent='Status uncertain. Use Check unresolved Stripe payments before doing anything else.'}b.disabled=false});
   function openPaymentSheet(row){
     if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}
     saving=false;paymentEnquiryId = row.id;
