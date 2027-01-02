@@ -1,0 +1,24 @@
+/* Editorial typography and readability; keep existing glass, brand mark, footage and motion. */
+html body #sbPublicMain #home #sbDrive .sb-location,
+html body #sbPublicMain .page-heading h2,
+html body #sbPublicMain #pricing .price-head .race-title,
+html body #sbPublicMain #pricing .price-story .race-title,
+html body #sbPublicMain .sb-service-hero h1{
+  font-family:"Bodoni MT",Didot,Georgia,"Times New Roman",serif!important;
+  font-weight:600!important;letter-spacing:-.025em!important;line-height:1.08!important;
+  text-shadow:0 2px 12px #0007;
+}
+html body #sbPublicMain .page-heading h2{overflow-wrap:anywhere}
+html body footer :is(.rights,#year,.footer-bottom,.footer-copy){color:#dedfe3!important;font-size:14px!important;line-height:1.6!important}
+html body #sbPublicMain #pricing #sbpCinemaProgress :is(b,span){color:#e1e3e9!important;font-size:14px!important;text-shadow:0 1px 4px #000}
+html body #sbPublicMain #pricing #sbpCinemaProgress :is(.active,[aria-current]){color:#ff7188!important}
+html body #sbPublicMain #booking .sb-estimate-notice{color:#e4e8eb;font-size:14px;line-height:1.55;margin:10px 0}
+html body #sbPublicMain #booking .sb-estimate-notice strong{display:block;color:#f5f6fa;font-size:15px}
+html body #sbPublicMain #booking .sb-estimate-notice p{margin:6px 0;overflow-wrap:anywhere}
+html body #sbPublicMain #booking .sb-estimate-notice details{margin-top:8px}
+html body #sbPublicMain #booking .sb-estimate-notice summary{font-size:13px;color:#d8dbe3;cursor:pointer;text-decoration:underline}
+html body #sbPublicMain #shop .product-card{cursor:default}
+html body #sbPublicMain #shop .product-card .product-info button:focus-visible{outline:2px solid #ff899a!important;outline-offset:3px}
+@media(max-width:760px){
+  html body #sbPublicMain #home #sbDrive .sb-location{font-size:clamp(35px,8.8vw,50px)!important}
+}
