@@ -895,9 +895,9 @@ export function makeDetails(quality, textures) {
   // Boot carpet, side trim, recessed load floor.
   box(boot, 1.0, 0.075, 0.58, 0, 0.69, -1.92, fabric, 0.04);
   box(boot, 1.04, 0.21, 0.07, 0, 0.82, -1.64, black, 0.02);
-  box(boot, 1.03, 0.12, 0.06, 0, 0.77, -2.19, black, 0.019);
+  box(boot, 0.82, 0.08, 0.06, 0, 0.73, -2.07, black, 0.019);
   for (const s of [-1, 1])
-    box(boot, 0.12, 0.22, 0.55, s * 0.5, 0.76, -1.92, fabric, 0.04);
+    box(boot, 0.09, 0.16, 0.39, s * 0.43, 0.73, -1.86, fabric, 0.035);
   box(boot, 0.38, 0.009, 0.28, 0, 0.737, -1.93, mat(0x222428, 0, 0.93), 0.02);
   box(boot, 0.12, 0.012, 0.035, 0, 0.749, -2.04, darkMetal, 0.004);
   for (const side of [-1, 1]) {
