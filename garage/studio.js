@@ -360,11 +360,11 @@ function makeMat(m, meshName) {
       });
     else if (/Tail/i.test(meshName))
       Object.assign(v, {
-        color: new T.Color(name === "glass.001" ? 0x9d0922 : 0xaaaeb5),
-        opacity: name === "glass.001" ? 0.78 : 0.32,
+        color: new T.Color(name === "glass.001" ? 0x991328 : 0xaf3442),
+        opacity: name === "glass.001" ? 0.91 : 0.76,
         transparent: true,
-        depthWrite: false,
-        roughness: 0.16,
+        depthWrite: true,
+        roughness: 0.21,
         metalness: 0.02,
         clearcoat: 0.9,
       });
@@ -605,80 +605,34 @@ function buildVehicle(gltf, quality, textures) {
       metalness: 0.12,
       roughness: 0.68,
     });
-  function liner(panel, verts) {
-    const g = new T.BufferGeometry();
-    g.setAttribute("position", new T.Float32BufferAttribute(verts.flat(), 3));
-    g.setIndex([0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5]);
-    g.computeVertexNormals();
+  // Derive insulation directly from the existing bonnet/boot surfaces, so it
+  // follows their curvature and never floats behind the raised lid.
+  function fittedLiner(panel, predicate) {
+    const outer = panel.children.find((o) => o.isMesh && predicate(o.name));
+    if (!outer) {
+      const fallback = new T.Group();
+      panel.add(fallback);
+      return fallback;
+    }
+    const g = outer.geometry.clone();
+    g.computeBoundingBox();
+    const mid = g.boundingBox.getCenter(new T.Vector3());
+    g.translate(-mid.x, -mid.y, -mid.z);
+    g.scale(0.88, 1, 0.87);
+    g.translate(mid.x, mid.y - 0.012, mid.z);
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
     const o = new T.Mesh(g, trimMat);
     o.receiveShadow = true;
-    panel.add(o);
     o.visible = false;
+    panel.add(o);
     return o;
   }
-  const hoodLiner = liner(panels.hood, [
-    [-0.59, -0.045, 0.12],
-    [0.59, -0.045, 0.12],
-    [0.58, -0.14, 0.76],
-    [0.36, -0.22, 1.19],
-    [-0.36, -0.22, 1.19],
-    [-0.58, -0.14, 0.76],
-  ]);
-  const bootLiner = liner(panels.boot, [
-    [-0.43, -0.047, -0.06],
-    [0.43, -0.047, -0.06],
-    [0.48, -0.065, -0.29],
-    [0.39, -0.106, -0.54],
-    [-0.39, -0.106, -0.54],
-    [-0.48, -0.065, -0.29],
-  ]);
-  function tube(parent, coords, r, m) {
-    const p = coords.map((a) => V(...a));
-    const mesh = new T.Mesh(
-      new T.TubeGeometry(new T.CatmullRomCurve3(p), 16, r, 8, false),
-      m,
-    );
-    parent.add(mesh);
-    mesh.visible = false;
-    return mesh;
-  }
-  const liners = [hoodLiner, bootLiner],
-    ribs = {
-      hood: [
-        tube(
-          panels.hood,
-          [
-            [-0.48, -0.05, 0.18],
-            [0, -0.1, 0.54],
-            [0.45, -0.16, 1.0],
-          ],
-          0.017,
-          blackMat,
-        ),
-        tube(
-          panels.hood,
-          [
-            [0.48, -0.05, 0.18],
-            [0, -0.1, 0.54],
-            [-0.45, -0.16, 1.0],
-          ],
-          0.017,
-          blackMat,
-        ),
-      ],
-      boot: [
-        tube(
-          panels.boot,
-          [
-            [-0.4, -0.045, -0.11],
-            [0, -0.07, -0.35],
-            [0.4, -0.045, -0.11],
-          ],
-          0.016,
-          blackMat,
-        ),
-      ],
-    };
+  const hoodLiner = fittedLiner(panels.hood, (n) => /^hood.*carpaint/i.test(n));
+  const bootLiner = fittedLiner(panels.boot, (n) =>
+    /^trunk.*carpaint/i.test(n),
+  );
+  const ribs = { hood: [], boot: [] };
   const struts = [];
   function strut(name, start, end) {
     const lower = new T.Mesh(
@@ -692,7 +646,7 @@ function buildVehicle(gltf, quality, textures) {
   }
   for (const side of [-1, 1]) {
     strut("hood", [side * 0.62, 0.71, 1.0], [side * 0.57, -0.08, 0.5]);
-    strut("boot", [side * 0.44, 0.7, -1.78], [side * 0.39, -0.08, -0.3]);
+    strut("boot", [side * 0.44, 0.7, -1.78], [side * 0.39, 0.052, -0.3]);
   }
   const hinges = { left: [], right: [] };
   for (const k of ["left", "right"]) {
