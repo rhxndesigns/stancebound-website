@@ -1,0 +1,71 @@
+/* STANCEBOUND display typography — architectural Cinzel, self-hosted.
+   Official Google Fonts variable WOFF2; SIL OFL 1.1 in /fonts/cinzel/OFL.txt.
+   Major headings only. Real logo, body, navigation, forms and motion remain unchanged. */
+@font-face{
+  font-family:"STANCEBOUND Display";font-style:normal;font-weight:600 900;font-display:swap;
+  src:url("/fonts/cinzel/cinzel-latin-ext-v26.woff2") format("woff2");
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face{
+  font-family:"STANCEBOUND Display";font-style:normal;font-weight:600 900;font-display:swap;
+  src:url("/fonts/cinzel/cinzel-latin-v26.woff2") format("woff2");
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+/* Specificity intentionally beats the global Manrope declaration, not body text. */
+html body #sbPublicMain #home #sbDrive .sb-location,
+html body #sbPublicMain #home .service-top>h2,
+html body #sbPublicMain #home .home-choice-content h2,
+html body #sbPublicMain #home .lens-copy .race-title,
+html body #sbPublicMain #home :is(.home-feature-compact,.home-final-compact,.home-showcase) h2,
+html body #sbPublicMain #sb-service-directory-title,
+html body #sbPublicMain .page-heading>h2,
+html body #sbPublicMain #pricing :is(.price-head,.price-story) .race-title,
+html body #sbPublicMain #pricing #sbpCinemaTitle,
+html body #sbPublicMain :is(#detail-x6,#detail-merc,#detail-clio) .sbx-title,
+html body #sbPublicMain :is(#detail-x6,#detail-merc,#detail-clio) .sbx-heading h3,
+html body #sbPublicMain #reviews #sbReviewsTitle,
+html body #sbPublicMain :is(#detailing,#photography,#shop) .cta>h2,
+html body #sbPublicMain #about .profile-copy>h2,
+html body #sbPublicMain.sb-service-shell .sb-service-hero h1,
+html body #sbPublicMain.sb-service-shell :is(.sb-service-section,.sb-service-next,.sb-headlight-media) h2{
+  font-family:"STANCEBOUND Display",Georgia,serif!important;
+  font-style:normal!important;font-weight:700!important;letter-spacing:-.018em!important;line-height:1.12!important;
+  font-kerning:normal;text-wrap:balance;overflow-wrap:normal;word-break:normal;
+  text-shadow:0 1px 7px #0006;
+}
+/* Establish one title hierarchy, not a theatrical new visual effect. */
+html body #sbPublicMain #home #sbDrive .sb-hero-cockpit .sb-location{
+  font-weight:800!important;font-size:clamp(31px,4vw,62px)!important;
+  letter-spacing:-.024em!important;line-height:1.10!important;max-width:none!important;
+  text-wrap:balance;overflow-wrap:normal;
+}
+html body #sbPublicMain #home .service-top>h2{
+  font-size:clamp(21px,2.1vw,28px)!important;font-weight:760!important;
+  letter-spacing:.008em!important;line-height:1.16!important;
+}
+html body #sbPublicMain #home .home-choice-content h2{
+  font-size:clamp(23px,3vw,39px)!important;line-height:1.13!important;font-weight:720!important;
+}
+html body #sbPublicMain #pricing #sbpCinemaTitle{
+  font-size:clamp(23px,4.3vw,56px)!important;line-height:1.13!important;
+}
+html body #sbPublicMain :is(#detail-merc,#detail-clio) h2.sbx-title.sbx-title-long{
+  font-size:clamp(32px,5.4vw,75px)!important;line-height:1.05!important;overflow-wrap:normal;
+}
+html body #sbPublicMain #detail-x6 h2.sbx-title{font-size:clamp(40px,7vw,84px)!important}
+html body #sbPublicMain #reviews #sbReviewsTitle{font-size:clamp(28px,5.3vw,60px)!important}
+@media(max-width:820px){
+  html body #sbPublicMain #home #sbDrive .sb-hero-cockpit .sb-location{font-size:clamp(27px,7.8vw,40px)!important}
+  html body #sbPublicMain #home .service-top>h2{font-size:clamp(20px,5.5vw,25px)!important}
+  html body #sbPublicMain :is(#detail-merc,#detail-clio) h2.sbx-title.sbx-title-long{font-size:clamp(27px,8.2vw,46px)!important}
+}
+html body footer :is(.rights,#year,.footer-bottom,.footer-copy){color:#dedfe3!important;font-size:14px!important;line-height:1.6!important}
+html body #sbPublicMain #pricing #sbpCinemaProgress :is(b,span){color:#e1e3e9!important;font-size:14px!important;text-shadow:0 1px 4px #000}
+html body #sbPublicMain #pricing #sbpCinemaProgress :is(.active,[aria-current]){color:#ff7188!important}
+html body #sbPublicMain #booking .sb-estimate-notice{color:#e4e8eb;font-size:14px;line-height:1.55;margin:10px 0}
+html body #sbPublicMain #booking .sb-estimate-notice strong{display:block;color:#f5f6fa;font-size:15px}
+html body #sbPublicMain #booking .sb-estimate-notice p{margin:6px 0;overflow-wrap:anywhere}
+html body #sbPublicMain #booking .sb-estimate-notice details{margin-top:8px}
+html body #sbPublicMain #booking .sb-estimate-notice summary{font-size:13px;color:#d8dbe3;cursor:pointer;text-decoration:underline}
+html body #sbPublicMain #shop .product-card{cursor:default}
+html body #sbPublicMain #shop .product-card .product-info button:focus-visible{outline:2px solid #ff899a!important;outline-offset:3px}

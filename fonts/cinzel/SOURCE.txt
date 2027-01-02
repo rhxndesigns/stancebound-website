@@ -1,0 +1,6 @@
+Cinzel — official Google Fonts variable WOFF2 (Latin and Latin Extended), unmodified.
+Source stylesheet: https://fonts.googleapis.com/css2?family=Cinzel:wght@600..900&display=swap
+Latin: https://fonts.gstatic.com/s/cinzel/v26/8vIJ7ww63mVu7gt79mT7.woff2
+Latin-ext: https://fonts.gstatic.com/s/cinzel/v26/8vIJ7ww63mVu7gt7-GT7LEc.woff2
+License: https://github.com/google/fonts/blob/main/ofl/cinzel/OFL.txt
+Project: https://github.com/NDISCOVER/Cinzel

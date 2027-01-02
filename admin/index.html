@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
-<head><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://www.stancebound.com https://stancebound.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://esm.sh https://challenges.cloudflare.com https://widget.trustpilot.com https://js.stripe.com; worker-src 'self' blob:"><meta name="referrer" content="no-referrer">
+<head>
+<meta name="robots" content="noindex,nofollow,noarchive"><meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://www.stancebound.com https://stancebound.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://unpkg.com https://esm.sh https://challenges.cloudflare.com https://widget.trustpilot.com https://js.stripe.com; worker-src 'self' blob:"><meta name="referrer" content="no-referrer">
 <meta charset="utf-8">
 <script id="sb-overlay-back-stability-v2">
 /* Overlay history manager. Registered in the head before page routers. */
@@ -3174,7 +3175,34 @@ async function loadEnquiries(){
   const enquiryFields='id,name,email,phone,service,vehicle,message,status,created_at,verified_at,booking_date,booking_time,booking_end_time,booking_location,quoted_price,admin_notes,last_reply_at,agreement_accepted,agreement_version,agreement_accepted_at,agreement_signed_at,media_consent,alternative_booking_date,alternative_booking_time,conversation_token,original_booking_date,original_booking_time,original_booking_end_time,original_booking_location,original_service,original_quoted_price,final_confirmation_status,final_confirmation_id';
   const enquiryQuery=fields=>()=>supabase.from('enquiries').select(fields)
     .eq('email_verified',true).order('created_at',{ascending:false}).order('id',{ascending:false});
-  let result=await sbReadAdminPages(enquiryQuery(enquiryFields+',completed_at'));
+  let result;
+  // Prefer status-separated server cursor pages when the additive audit migration is available.
+  let countResult;try{countResult=await supabase.rpc('sb_admin_booking_counts');}catch{countResult={error:{message:'Could not load booking counts'}};}
+  if(countResult.error&&['PGRST202','42883'].includes(countResult.error.code)){
+    result=await sbReadAdminPages(enquiryQuery(enquiryFields+',completed_at'));
+  }else if(countResult.error||!countResult.data||typeof countResult.data!=='object'){
+    result={data:null,error:{message:'Could not load booking counts'}};
+  }else{
+    const rows=[],seen=new Set();
+    let failure=null;
+    for(const statusName of Object.keys(countResult.data)){
+      let cursor=null,more=true;
+      while(more&&!failure){
+        if(sbEnquiryLoadId!==sbEnquiryLoadSequence)return;
+        let pageResult;try{pageResult=await supabase.rpc('sb_admin_booking_page',{p_status:statusName,p_before_at:cursor?.created_at||null,p_before_id:cursor?.id||null,p_limit:100});}catch{pageResult={error:{message:'Could not load page'}};}const {data,error}=pageResult;
+        if(error||!Array.isArray(data?.rows)){failure={message:'Booking page could not be loaded'};break;}
+        const page=data.rows.slice(0,100);
+        for(const row of page){if(seen.has(row.id)){failure={message:'Booking records changed during refresh. Retry.'};break;}seen.add(row.id);rows.push(row);}
+        if(rows.length>50000){failure={message:'Booking data limit reached.'};break;}
+        more=data.rows.length>100;cursor=page.at(-1);
+      }
+      if(failure)break;
+    }
+    // Counts and cursor totals must agree. A concurrent change is surfaced, never silently undercounted.
+    const expected=Object.values(countResult.data).reduce((n,v)=>n+Number(v),0);
+    if(!failure&&rows.length!==expected)failure={message:'Bookings changed during refresh. Retry.'};
+    result=failure?{data:null,error:failure}:{data:rows.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)||String(b.id).localeCompare(String(a.id))),error:null};
+  }
   if(result.error && (/completed_at/i.test(String(result.error.message||'')) || ['42703','PGRST204'].includes(String(result.error.code||'')))){
     console.warn('STANCEBOUND: completed_at is not available yet; loading bookings without it.');
     result=await sbReadAdminPages(enquiryQuery(enquiryFields));
@@ -3196,13 +3224,28 @@ async function loadEnquiries(){
   if(sbEnquiryLoadId!==sbEnquiryLoadSequence)return;
   const pendingRows=cachedEnquiries.filter(r=>r.final_confirmation_status==='pending'&&r.final_confirmation_id);
   const nextConfirmations=new Map(),missing=new Set();
-  await sbBoundedMap(pendingRows,4,async r=>{
+  const batches=[];
+  for(let i=0;i<pendingRows.length;i+=50)batches.push(pendingRows.slice(i,i+50));
+  await sbBoundedMap(batches,2,async batch=>{
     if(sbEnquiryLoadId!==sbEnquiryLoadSequence)return;
     try{
-      const {data:confirmation,error:confirmationError}=await supabase.functions.invoke('get-booking-confirmation',{body:{enquiry_id:r.id}});
-      if(confirmationError||!confirmation?.success||!confirmation?.confirmation)throw Error('Confirmation unavailable');
-      nextConfirmations.set(String(r.id),confirmation.confirmation);
-    }catch(_){missing.add(String(r.id));}
+      const {data,error}=await supabase.functions.invoke('get-booking-confirmations',{body:{enquiry_ids:batch.map(r=>r.id)}});
+      if(error||!data?.success||!Array.isArray(data.results)){
+        // New endpoint may not yet exist. Keep old endpoint usable during migration.
+        if(error?.context?.status===404){
+          await sbBoundedMap(batch,2,async r=>{
+            try{const {data,error}=await supabase.functions.invoke('get-booking-confirmation',{body:{enquiry_id:r.id}});
+              if(error||!data?.success||!data.confirmation)throw Error();
+              nextConfirmations.set(String(r.id),data.confirmation);
+            }catch{missing.add(String(r.id));}
+          });
+          return;
+        }
+        throw Error();
+      }
+      const resultById=new Map(data.results.map(row=>[String(row.enquiry_id),row.confirmation]));
+      for(const r of batch){const c=resultById.get(String(r.id));if(c&&String(c.enquiry_id)===String(r.id))nextConfirmations.set(String(r.id),c);else missing.add(String(r.id));}
+    }catch{for(const r of batch)missing.add(String(r.id));}
   });
   if(sbEnquiryLoadId!==sbEnquiryLoadSequence)return;
   pendingConfirmationCache.clear();
@@ -3405,43 +3448,45 @@ async function loadChats(){
   if(bookingStatus)bookingStatus.textContent='Loading booking chats...';
   if(generalStatus)generalStatus.textContent='Loading chats...';
 
-  const {data,error}=await sbReadAdminPages(()=>supabase
-    .from('conversation_messages')
-    .select('id,enquiry_id,sender,message,created_at,read_at,attachments')
-    .order('created_at',{ascending:false}).order('id',{ascending:false}));
-  if(sbLoadId!==sbChatLoadSequence)return;
-  if(error){
-    for(const status of [bookingStatus,generalStatus]){
-      if(!status)continue;
-      status.textContent='Could not refresh all chats. Unread figures may be incomplete or out of date. ';
-      const retry=document.createElement('button');
-      retry.type='button';retry.className='secondary';retry.textContent='Retry chats';
-      retry.onclick=()=>loadChats();status.append(retry);
-    }
-    return;
+  const pageSize=50;
+  const generalSearch=document.querySelector('#generalChatSearch'),bookingSearch=document.querySelector('#bookingChatSearch');
+  const states={general:{host:generalList,search:generalSearch,status:generalStatus,threads:[],more:false,seq:0},booking:{host:bookingList,search:bookingSearch,status:bookingStatus,threads:[],more:false,seq:0}};
+  let serverMode=false,totalUnread=0,bookingUnread=0;
+  async function summaryPage(type,cursor=null){
+    const {data,error}=await supabase.rpc('sb_admin_chat_summaries',{p_kind:type,p_search:(states[type].search?.value||'').trim().slice(0,120),p_before_at:cursor?.created_at||null,p_before_id:cursor?.id||null,p_limit:pageSize});
+    if(error)return {error};
+    if(!data||!Array.isArray(data.rows))return {error:{}};
+    return {data,threads:data.rows.slice(0,pageSize).map(t=>({...t,messages:[]})),more:data.rows.length>pageSize};
   }
-  // Attachments are private; obtain short-lived URLs only when the admin opens a photo.
-  cachedConversationMessages=(data||[]).reverse();
-  const groups=new Map();
-  cachedConversationMessages.forEach(m=>{
-    const key=String(m.enquiry_id);
-    if(!groups.has(key))groups.set(key,[]);
-    groups.get(key).push(m);
-  });
-
-  const allThreads=[...groups.entries()].map(([id,messages])=>{
-    const enquiry=cachedEnquiries.find(r=>String(r.id)===id)||{};
-    const last=messages[messages.length-1];
-    const unread=messages.filter(m=>m.sender==='customer'&&!m.read_at&&String(m.message||'').trim()&&String(m.message||'').trim()!=='Booking request created').length;
-    const isGeneral=String(enquiry.service||'').toLowerCase()==='private chat';
-    return {id,messages,enquiry,last,unread,isGeneral};
-  }).sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));
-
-  const generalThreads=allThreads.filter(t=>t.isGeneral);
-  const bookingThreads=allThreads.filter(t=>!t.isGeneral);
-  const generalUnread=generalThreads.reduce((n,t)=>n+t.unread,0);
-  const bookingUnread=bookingThreads.reduce((n,t)=>n+t.unread,0);
-  const totalUnread=generalUnread+bookingUnread;
+  function chatLoadError(status){
+    if(!status)return;
+    status.textContent='Could not refresh chats. Unread figures may be incomplete or out of date. ';
+    const retry=document.createElement('button');retry.type='button';retry.className='secondary';retry.textContent='Retry chats';retry.onclick=()=>loadChats();status.append(retry);
+  }
+  const initial=await Promise.all([summaryPage('general'),summaryPage('booking')]).catch(()=>[{error:{}},{error:{}}]);
+  if(sbLoadId!==sbChatLoadSequence)return;
+  if(initial.every(x=>!x.error)){
+    serverMode=true;
+    for(const [i,type] of ['general','booking'].entries()){states[type].threads=initial[i].threads;states[type].more=initial[i].more;}
+    totalUnread=Number(initial[0].data.total_unread)||0;bookingUnread=Number(initial[0].data.booking_unread)||0;
+    cachedConversationMessages=[];
+  }else if(initial.every(x=>['PGRST202','42883'].includes(x.error?.code))){
+    // Old backend remains usable until the new RPCs are deployed and schema cache is updated.
+    const {data,error}=await sbReadAdminPages(()=>supabase.from('conversation_messages').select('id,enquiry_id,sender,message,created_at,read_at,attachments').order('created_at',{ascending:false}).order('id',{ascending:false}));
+    if(sbLoadId!==sbChatLoadSequence)return;
+    if(error){chatLoadError(bookingStatus);chatLoadError(generalStatus);return;}
+    cachedConversationMessages=(data||[]).reverse();
+    const groups=new Map();
+    for(const m of cachedConversationMessages){const key=String(m.enquiry_id);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(m);}
+    const threads=[...groups.entries()].map(([id,messages])=>{
+      const enquiry=cachedEnquiries.find(r=>String(r.id)===id)||{},last=messages[messages.length-1];
+      const unread=messages.filter(m=>m.sender==='customer'&&!m.read_at&&String(m.message||'').trim()&&String(m.message||'').trim()!=='Booking request created').length;
+      return {id,messages,enquiry,last,unread,isGeneral:String(enquiry.service||'').toLowerCase()==='private chat'};
+    }).sort((a,b)=>new Date(b.last?.created_at||0)-new Date(a.last?.created_at||0));
+    states.general.threads=threads.filter(t=>t.isGeneral);states.booking.threads=threads.filter(t=>!t.isGeneral);
+    bookingUnread=states.booking.threads.reduce((n,t)=>n+t.unread,0);totalUnread=bookingUnread+states.general.threads.reduce((n,t)=>n+t.unread,0);
+  }else{chatLoadError(bookingStatus);chatLoadError(generalStatus);return;}
+  const generalThreads=states.general.threads,bookingThreads=states.booking.threads;
   const chatMetric=document.querySelector('#metricChats');
   if(chatMetric)chatMetric.textContent=totalUnread;
   const inboxBadge=document.querySelector('#inboxBadge');
@@ -3460,12 +3505,28 @@ async function loadChats(){
   if(generalStatus)generalStatus.textContent='';
 
   // Keep a stable inbox renderer even after the thread DOM has been replaced.
+  function markMessagesRead(messages){
+    const ids=messages.filter(m=>m.sender==='customer'&&!m.read_at).map(m=>m.id);
+    if(!ids.length)return;
+    for(let i=0;i<ids.length;i+=50)supabase.from('conversation_messages').update({read_at:new Date().toISOString()}).in('id',ids.slice(i,i+50)).eq('sender','customer').is('read_at',null).then(()=>{});
+  }
+  const renderBubbles=messages=>messages.map(m=>{const at=Array.isArray(m.attachments)?m.attachments.filter(a=>a?.path):[];const rawMessage=String(m.message||'').trim();const text=(at.length&&/^photo attachment$/i.test(rawMessage))?'':rawMessage;return `<div class="chat-bubble ${m.sender==='stancebound'?'stancebound':'customer'}">${text?`<div>${escapeHtml(text)}</div>`:''}${at.length?`<div class="chat-attachment-grid ${at.length===1?'single':''}">${at.map(a=>`<button type="button" class="chat-attachment" data-chat-path="${escapeHtml(a.path)}" aria-label="Open image" style="padding:12px;min-height:44px;overflow-wrap:anywhere">📷 View ${escapeHtml(a.name||'photo')}</button>`).join('')}</div>`:''}<span class="chat-time">${m.sender==='stancebound'?'STANCEBOUND':'Customer'} · ${escapeHtml(chatDate(m.created_at))}</span></div>`;}).join('');
+  const bindPhotos=host=>{host.querySelectorAll('[data-chat-path]').forEach(btn=>btn.onclick=async()=>{
+      const label=btn.textContent;btn.disabled=true;btn.textContent='Opening photo…';
+      try{
+        const {data,error}=await supabase.storage.from('chat-attachments').createSignedUrl(btn.dataset.chatPath,300);
+        if(error||!data?.signedUrl)throw Error('Photo unavailable');
+        if(btn.isConnected)openChatImage(data.signedUrl);
+        btn.textContent=label;
+      }catch(_){btn.textContent='Photo unavailable — retry';}
+      finally{btn.disabled=false;}
+    });};
   const renderInbox=(host,threads,searchEl,type)=>{
     if(!host)return;
     host.dataset.sbThreadOpen='';
     const q=(searchEl?.value||'').trim().toLowerCase();
     const filtered=threads.filter(t=>{
-      if(!q)return true;
+      if(serverMode||!q)return true;
       const r=t.enquiry||{};
       const hay=[r.name,r.email,r.vehicle,r.service,...t.messages.map(m=>m.message)].filter(Boolean).join(' ').toLowerCase();
       return hay.includes(q);
@@ -3473,8 +3534,8 @@ async function loadChats(){
     if(!filtered.length){host.innerHTML=`<div class="empty-state">${q?'No matching conversations.':type==='general'?'No Chat With Us conversations yet.':'No booking conversations yet.'}</div>`;return;}
     host.innerHTML=filtered.map(t=>{
       const r=t.enquiry||{}; const last=t.last||{};
-      const hasPhotos=Array.isArray(last.attachments)&&last.attachments.length;
-      const preview=String((hasPhotos && (!last.message || last.message==='Photo attachment')) ? `📷 ${last.attachments.length} photo${last.attachments.length===1?'':'s'}` : (last.message||'No messages yet')).replace(/\s+/g,' ').slice(0,100);
+      const hasPhotos=serverMode?Number(last.photo_count)||0:Array.isArray(last.attachments)&&last.attachments.length;
+      const preview=String((hasPhotos && (!last.message || last.message==='Photo attachment')) ? `📷 ${hasPhotos} photo${hasPhotos===1?'':'s'}` : (last.message||'No messages yet')).replace(/\s+/g,' ').slice(0,100);
       return `<article class="chat-inbox-row" data-open-thread="${escapeHtml(t.id)}" data-thread-type="${type}" tabindex="0">
         <div class="chat-inbox-main"><div class="chat-inbox-name">${escapeHtml(r.name||((r.email||'').split('@')[0])||'Customer')}</div>
         <div class="chat-inbox-meta">${type==='booking'?(escapeHtml(r.vehicle||'')+(r.service?' · '+escapeHtml(r.service):'')):(escapeHtml(r.email||''))}</div>
@@ -3486,32 +3547,70 @@ async function loadChats(){
       const open=()=>renderThread(host,threads.find(t=>t.id===row.dataset.openThread),type,searchEl);
       row.onclick=open; row.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open();}};
     });
+    if(serverMode&&states[type].more){
+      const more=document.createElement('button');more.type='button';more.className='secondary';more.textContent='Load more conversations';
+      more.onclick=()=>nextSummary(type,true);host.append(more);
+    }
   };
-
-  const renderThread=(host,t,type,searchEl)=>{
+  async function nextSummary(type,append=false){
+    const state=states[type],ticket=++state.seq,cursor=append?state.threads.at(-1)?.last:null;
+    if(append&&!cursor)return;
+    if(state.status)state.status.textContent='Loading conversations…';
+    const result=await summaryPage(type,cursor).catch(()=>({error:{}}));
+    if(sbLoadId!==sbChatLoadSequence||ticket!==state.seq)return;
+    if(result.error){chatLoadError(state.status);return;}
+    const seen=new Set(append?state.threads.map(r=>r.id):[]);
+    state.threads=append?[...state.threads,...result.threads.filter(t=>!seen.has(t.id))]:result.threads;state.more=result.more;
+    if(state.status)state.status.textContent='';renderInbox(state.host,state.threads,state.search,type);
+  }
+  async function threadPage(id,cursor=null){
+    const {data,error}=await supabase.rpc('sb_admin_chat_thread',{p_enquiry_id:id,p_before_at:cursor?.created_at||null,p_before_id:cursor?.id||null,p_limit:pageSize});
+    if(error||!Array.isArray(data))throw Error('Could not load thread');
+    return {messages:data.slice(0,pageSize).reverse(),more:data.length>pageSize};
+  }
+  const renderThread=async(host,t,type,searchEl)=>{
     if(!t)return;
     host.dataset.sbThreadOpen=String(t.id);
+    const ticket=++states[type].seq;
+    let moreMessages=false;
+    if(serverMode){
+      host.innerHTML='<div class="empty-state">Loading conversation…</div>';
+      try{
+        const result=await threadPage(t.id);
+        if(sbLoadId!==sbChatLoadSequence||states[type].seq!==ticket||host.dataset.sbThreadOpen!==String(t.id))return;
+        t={...t,messages:result.messages};moreMessages=result.more;
+      }catch{
+        if(sbLoadId!==sbChatLoadSequence||states[type].seq!==ticket)return;
+        host.textContent='Unable to load conversation. ';
+        const retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=()=>renderThread(host,t,type,searchEl);host.append(retry);
+        const back=document.createElement('button');back.type='button';back.textContent='Back';back.onclick=()=>renderInbox(host,states[type].threads,searchEl,type);host.append(back);
+        return;
+      }
+    }
     const r=t.enquiry||{};
     host.innerHTML=`<div class="chat-thread-view">
       <button type="button" class="secondary chat-back" data-chat-back>← Back to conversations</button>
       <div class="chat-head"><div><h3>${escapeHtml(r.name||((r.email||'').split('@')[0])||'Customer')}</h3><div class="chat-meta">${type==='booking'?(escapeHtml(r.vehicle||'')+(r.service?' · '+escapeHtml(r.service):'')+'<br>'):''}${escapeHtml(r.email||'')}</div></div>${t.unread?`<span class="chat-unread">${t.unread}</span>`:''}</div>
-      <div class="chat-thread">${t.messages.map(m=>{const at=Array.isArray(m.attachments)?m.attachments.filter(a=>a?.path):[];const rawMessage=String(m.message||'').trim();const text=(at.length&&/^photo attachment$/i.test(rawMessage))?'':rawMessage;return `<div class="chat-bubble ${m.sender==='stancebound'?'stancebound':'customer'}">${text?`<div>${escapeHtml(text)}</div>`:''}${at.length?`<div class="chat-attachment-grid ${at.length===1?'single':''}">${at.map(a=>`<button type="button" class="chat-attachment" data-chat-path="${escapeHtml(a.path)}" aria-label="Open image" style="padding:12px;min-height:44px;overflow-wrap:anywhere">📷 View ${escapeHtml(a.name||'photo')}</button>`).join('')}</div>`:''}<span class="chat-time">${m.sender==='stancebound'?'STANCEBOUND':'Customer'} · ${escapeHtml(chatDate(m.created_at))}</span></div>`;}).join('')}</div>
+      ${serverMode&&moreMessages?'<button type="button" class="secondary" data-chat-older>Load earlier messages</button>':''}<div class="chat-thread">${renderBubbles(t.messages)}</div>
       <div class="chat-compose"><textarea maxlength="4000" placeholder="Reply to ${escapeHtml(r.name||((r.email||'').split('@')[0])||'customer')}..."></textarea><input class="chat-file-input" data-thread-files type="file" accept="image/jpeg,image/png,image/webp" multiple><div class="chat-upload-previews" data-thread-previews></div><div class="chat-actions"><button type="button" class="secondary chat-attach-btn" data-thread-attach aria-label="Add photos">📎 Photos</button><button type="button" data-thread-send>Send</button><button type="button" class="chat-delete-btn" data-thread-delete>Delete Chat</button></div><div class="chat-upload-note">JPG, PNG or WebP · up to 5 images · 10 MB each</div><div class="status"></div></div>
     </div>`;
     host.querySelector('[data-chat-back]').addEventListener('click',e=>{
       e.preventDefault();e.stopPropagation();
-      renderInbox(host,threads,searchEl,type);
+      renderInbox(host,states[type].threads,searchEl,type);
     });
-    host.querySelectorAll('[data-chat-path]').forEach(btn=>btn.onclick=async()=>{
-      const label=btn.textContent;btn.disabled=true;btn.textContent='Opening photo…';
+    bindPhotos(host);
+    const older=host.querySelector('[data-chat-older]');
+    if(older)older.onclick=async()=>{
+      older.disabled=true;older.textContent='Loading earlier messages…';
       try{
-        const {data,error}=await supabase.storage.from('chat-attachments').createSignedUrl(btn.dataset.chatPath,300);
-        if(error||!data?.signedUrl)throw Error('Photo unavailable');
-        if(btn.isConnected)openChatImage(data.signedUrl);
-        btn.textContent=label;
-      }catch(_){btn.textContent='Photo unavailable — retry';}
-      finally{btn.disabled=false;}
-    });
+        const result=await threadPage(t.id,t.messages[0]);
+        if(!older.isConnected||host.dataset.sbThreadOpen!==String(t.id))return;
+        host.querySelector('.chat-thread').insertAdjacentHTML('afterbegin',renderBubbles(result.messages));
+        t.messages=[...result.messages,...t.messages];bindPhotos(host);markMessagesRead(result.messages);
+        if(!result.more)older.remove();else older.textContent='Load earlier messages';
+      }catch{older.textContent='Could not load earlier messages — retry';}
+      finally{older.disabled=false;}
+    };
     const fileInput=host.querySelector('[data-thread-files]');
     const attachBtn=host.querySelector('[data-thread-attach]');
     const previewBox=host.querySelector('[data-thread-previews]');
@@ -3556,6 +3655,7 @@ async function loadChats(){
         if(error)throw error;
         if(!data?.success)throw new Error(data?.error||'Delete failed.');
         st.textContent='Conversation deleted ✓';
+        host.dataset.sbThreadOpen='';
         await loadEnquiries();
         await loadChats();
       }catch(e){
@@ -3563,23 +3663,22 @@ async function loadChats(){
         btn.disabled=false;
       }
     };
-    if(t.unread){supabase.from('conversation_messages').update({read_at:new Date().toISOString()}).eq('enquiry_id',t.id).eq('sender','customer').is('read_at',null).then(()=>{});}
+    markMessagesRead(t.messages);
   };
 
-  const generalSearch=document.querySelector('#generalChatSearch');
-  const bookingSearch=document.querySelector('#bookingChatSearch');
   // Refresh without unexpectedly throwing the user out of an open conversation.
   const restore=(host,threads,search,type)=>{
     if(!host)return;
     const openId=host.dataset.sbThreadOpen;
-    const thread=openId?threads.find(t=>String(t.id)===openId):null;
+    let thread=openId?threads.find(t=>String(t.id)===openId):null;
+    if(serverMode&&openId&&!thread){const enquiry=cachedEnquiries.find(r=>String(r.id)===openId);if(enquiry)thread={id:openId,enquiry,unread:0,messages:[]};}
     if(thread)renderThread(host,thread,type,search);
     else renderInbox(host,threads,search,type);
   };
   restore(generalList,generalThreads,generalSearch,'general');
   restore(bookingList,bookingThreads,bookingSearch,'booking');
-  if(generalSearch)generalSearch.oninput=()=>renderInbox(generalList,generalThreads,generalSearch,'general');
-  if(bookingSearch)bookingSearch.oninput=()=>renderInbox(bookingList,bookingThreads,bookingSearch,'booking');
+  if(generalSearch)generalSearch.oninput=()=>serverMode?nextSummary('general'):renderInbox(generalList,generalThreads,generalSearch,'general');
+  if(bookingSearch)bookingSearch.oninput=()=>serverMode?nextSummary('booking'):renderInbox(bookingList,bookingThreads,bookingSearch,'booking');
 }
 
 
@@ -4153,6 +4252,7 @@ async function downloadSignedAgreementPdf(enquiryId, button){
     heading('CUSTOMER ACCEPTANCE');
     line('Printed name',a.customer_printed_name);
     line('Signed timestamp',a.customer_confirmed_at?new Date(a.customer_confirmed_at).toLocaleString('en-GB',{dateStyle:'long',timeStyle:'medium'}):'Not supplied');
+    if(a.agreement_version==='STANCEBOUND-FINAL-AGREEMENT-V2'){line('Early start requested',a.early_start_requested===true?'Yes':'No');line('Loss of right acknowledged',a.early_start_acknowledged===true?'Yes':'No');line('Agreement copy sent',a.agreement_copy_sent_at?new Date(a.agreement_copy_sent_at).toLocaleString('en-GB'):a.agreement_copy_status==='failed'?'Email failed – provide copy before work starts':'Not verified – provide copy before work starts');}
     if(a.customer_signature){need(42);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text('Drawn signature',M,y);y+=4;try{doc.addImage(a.customer_signature,'PNG',M,y,70,30,'signature','FAST');y+=34;}catch(e){doc.setFont('helvetica','normal');doc.text('[Stored signature could not be rendered]',M,y);y+=7;}}
     heading('AUDIT RECORD');
     line('Confirmation ID',a.id);
