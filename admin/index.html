@@ -2505,9 +2505,9 @@ Save Changes
   <p style="color:#9a9a9a;max-width:760px">Read-only checks for the STANCEBOUND website and admin. It does not change authentication, database records, Stripe, Printful, or site content.</p>
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0">
     <button type="button" id="runDiagnosticsBtn">Run Full Diagnostic</button>
-    <button type="button" class="secondary" id="copyDiagnosticsBtn">Copy Report</button><button type="button" class="secondary" id="sbInspectStripe">Check unresolved Stripe payments</button><button type="button" class="secondary" id="sbCloseVerifiedStripe">Close two owner-approved expired attempts</button>
+    <button type="button" class="secondary" id="copyDiagnosticsBtn">Copy Report</button><button type="button" class="secondary" id="sbInspectStripe">Check unresolved Stripe payments</button><button type="button" class="secondary" id="sbTerminalCheck">Check current payment terminal</button><button type="button" class="secondary" id="sbTerminalCancel" hidden>Close current unpaid request</button><button type="button" class="secondary" id="sbTerminalSettle" hidden>Record confirmed Stripe payment</button>
   </div>
-  <div id="diagnosticsSummary" class="status">Not run yet.</div><p id="sbInspectStripeStatus" role="status" aria-live="polite" style="white-space:pre-line;line-height:1.6"></p>
+  <div id="diagnosticsSummary" class="status">Not run yet.</div><p id="sbInspectStripeStatus" role="status" aria-live="polite" style="white-space:pre-line;line-height:1.6"></p><p id="sbTerminalStatus" role="status" aria-live="polite"></p><style>#sbTerminalCancel[hidden],#sbTerminalSettle[hidden]{display:none!important}</style>
   <div id="diagnosticsResults" style="display:grid;gap:10px;margin-top:16px"></div>
 </section>
 
@@ -6700,7 +6700,7 @@ document.querySelector('#expenseSave')?.addEventListener('click',async()=>{const
   }
 
   document.getElementById('sbInspectStripe')?.addEventListener('click',async()=>{const b=document.getElementById('sbInspectStripe'),s=document.getElementById('sbInspectStripeStatus');b.disabled=true;s.textContent='Checking Stripe…';try{const c=window.sbAdminSupabase;if(!c)throw Error();const {data,error}=await c.functions.invoke('sb-admin-stripe-read',{body:{}});if(error||!Array.isArray(data?.results))throw Error();s.textContent=data.results.length?data.results.map(p=>new Intl.NumberFormat('en-GB',{style:'currency',currency:p.currency||'GBP'}).format(p.amount)+' · '+new Date(p.created_at).toLocaleString('en-GB')+' · '+p.database_state+' / Stripe '+p.provider_state).join('\n')+(data.truncated?'\nMore results not displayed.':''):'No linked unresolved payment requests.'}catch{s.textContent='Unable to check Stripe safely. Do not issue a duplicate payment.'}finally{b.disabled=false}});
-  document.getElementById('sbCloseVerifiedStripe')?.addEventListener('click',async()=>{const b=document.getElementById('sbCloseVerifiedStripe'),s=document.getElementById('sbInspectStripeStatus');b.disabled=true;s.textContent='Closing the two verified expired attempts…';try{const c=window.sbAdminSupabase;if(!c)throw Error();const {data,error}=await c.functions.invoke('sb-admin-close-confirmed-expired',{body:{confirmation:'close-both-verified-expired-attempts'}});if(error||!Array.isArray(data?.results))throw Error();s.textContent=data.results.map(p=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format(p.amount)+' · '+p.date+' · '+p.state).join('\n')+(data.complete?'\nVerified: both canceled. No charge or refund.':'\nNot fully confirmed. Check Stripe status before any further action.');if(data.complete){b.textContent='Both expired attempts closed';b.disabled=true;return}}catch{s.textContent='Status uncertain. Use Check unresolved Stripe payments before doing anything else.'}b.disabled=false});
+  (function(){const get=id=>document.getElementById(id),check=get('sbTerminalCheck'),cancel=get('sbTerminalCancel'),settle=get('sbTerminalSettle'),status=get('sbTerminalStatus');let current=null,busy=false;function money(n,c){return new Intl.NumberFormat('en-GB',{style:'currency',currency:c||'GBP'}).format(n)}async function run(action){if(busy)return;if(action!=='check'){if(!current||!window.confirm(action==='cancel'?'Close this '+money(current.amount,current.currency)+' unpaid request? No charge will be made.':'Record the '+money(current.amount,current.currency)+' payment only if Stripe confirms it was received?'))return;}busy=true;check.disabled=true;cancel.hidden=true;settle.hidden=true;status.textContent='Checking the current payment terminal…';try{const {data,error}=await window.sbAdminSupabase.functions.invoke('sb-admin-terminal-recovery',{body:{action,request_id:current?.request_id,confirmation:action+'-current-terminal'}});if(error||!data?.state)throw Error();current=action==='check'?data:null;if(data.state==='none'){status.textContent='No active or unresolved terminal payment.'}else if(data.state==='paid'){status.textContent='Stripe-confirmed payment recorded. No additional charge.'}else if(data.state==='canceled'){status.textContent='Unpaid request closed. No additional charge.'}else if(data.state==='provider_closed_recheck'){status.textContent='Stripe closed the request. Recheck the terminal before issuing another payment.'}else{status.textContent=money(data.amount,data.currency)+' · Stripe: '+data.state.replaceAll('_',' ')+' · Check the provider status before issuing another PIN.';cancel.hidden=!data.can_cancel;settle.hidden=!data.can_settle;}}catch{status.textContent='Payment status could not be safely confirmed. Do not issue another PIN until it is checked.';current=null;}finally{busy=false;check.disabled=false}}check?.addEventListener('click',()=>run('check'));cancel?.addEventListener('click',()=>run('cancel'));settle?.addEventListener('click',()=>run('settle'));})();
   function openPaymentSheet(row){
     if(closeTimer){clearTimeout(closeTimer);closeTimer=null;}
     saving=false;paymentEnquiryId = row.id;
@@ -6736,7 +6736,14 @@ document.querySelector('#expenseSave')?.addEventListener('click',async()=>{const
       try{
         const client=window.sbAdminSupabase;
         if(!client || !activePaymentRequestId) return;
-        const {data}=await client.from('payment_requests').select('status,payment_method').eq('id',activePaymentRequestId).maybeSingle();
+        const {data,error}=await client.from('payment_requests').select('status,payment_method,created_at,expires_at').eq('id',activePaymentRequestId).maybeSingle();
+        if(error){if(status){status.textContent='Payment status unavailable. Check Stripe before issuing another PIN.';status.classList.add('error');}return;}
+        if(data&&data.status!=='paid'){
+          const age=Math.max(0,Math.floor((Date.now()-Date.parse(data.created_at))/60000));
+          const ready=document.querySelector('.sb-payment-ready');
+          if(ready)ready.textContent=(data.status==='processing'?'AWAITING PAYMENT CONFIRMATION':String(data.status).toUpperCase())+(Number.isFinite(age)?' · '+age+' MIN':'');
+          if(status&&['processing','expired','failed','cancelled'].includes(data.status))status.textContent='Check Stripe and confirm the original payment status before requesting a replacement or recording cash.';
+        }
         if(data?.status==='paid'){
           clearInterval(paymentPoll); paymentPoll=null;
           await refreshAfterPaid();
@@ -6944,7 +6951,7 @@ if(!target.dataset.rendered){
       const p=data.payment_request;
       activePaymentRequestId=p.id || p.payment_request_id || null;
       startPaymentPolling();
-      activePaymentUrl=p.payment_url || 'https://www.stancebound.com/pay/';
+      activePaymentUrl='https://www.stancebound.com/pay/'; // PIN verification uses the single operator terminal; never put a session token in a QR URL.
       const qrTarget=$('#sbPaymentQr');
       if(qrTarget){ qrTarget.innerHTML=''; delete qrTarget.dataset.rendered; }
       $('#sbPaymentQrWrap')?.classList.remove('show');
